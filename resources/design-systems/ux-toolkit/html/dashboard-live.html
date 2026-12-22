@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="The dashboard as a Live Component while it re-renders.">
+<title>Dashboard (live) - Ledgerly</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body class="ux-mockup">
+<!-- Shell: .ux-shell--inset = the sidebar-08 block: <twig:Sidebar:Provider>, <twig:AppSidebar /> (variant="inset"), <twig:Sidebar:Inset>; .ux-inset__header = Sidebar:Trigger + Separator + Breadcrumb. Page: the dashboard as one Live Component: the period and the account are writable LiveProps (data-model), the cards that wait for the server carry data-loading states (Skeleton, Spinner, .ux-is-busy). -->
+<a class="visually-hidden ux-skip" href="#main">Skip to content</a>
+<div class="ux-shell ux-shell--inset">
+<aside class="ux-sidebar" aria-label="Sidebar">
+<div class="ux-sidebar__inner">
+<div class="ux-sidebar__header">
+<a class="ux-sidebar__brand" href="dashboard.html"><span class="ux-logo-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 23.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V33a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zm10.5-8a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V33a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2zM26 7a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z"/></svg></span><span class="ux-sidebar__brand-name">Ledgerly</span></a>
+</div>
+<nav class="ux-sidebar__content" aria-label="Main">
+<div class="ux-sidebar__group">
+<div class="ux-sidebar__group-label">Platform</div>
+<ul class="ux-sidebar__menu"><li><a class="ux-sidebar__item is-active" href="dashboard.html" aria-current="page"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Dashboard</span></a></li><li><a class="ux-sidebar__item" href="header-layout.html"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg><span>Accounts</span></a></li><li><a class="ux-sidebar__item" href="resource-list.html"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><span>Transactions</span></a></li><li><a class="ux-sidebar__item" href="empty-state.html"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/></svg><span>Budgets</span></a></li><li><a class="ux-sidebar__item" href="dashboard.html"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg><span>Reports</span></a></li></ul>
+</div>
+</nav>
+<div class="ux-sidebar__footer">
+<div class="ux-sidebar__group ux-sidebar__group--footer">
+<ul class="ux-sidebar__menu">
+<li><a class="ux-sidebar__item ux-sidebar__item--muted" href="#"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></svg><span>Help center</span></a></li>
+<li><a class="ux-sidebar__item ux-sidebar__item--muted" href="#"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span>What's new</span></a></li>
+</ul>
+</div>
+<button class="ux-sidebar__user" type="button" aria-haspopup="menu" aria-expanded="false">
+<span class="ux-avatar">MO</span><span class="ux-sidebar__user-meta"><span class="ux-sidebar__user-name">Maya Okafor</span><span class="ux-sidebar__user-email">maya@okafor.family</span></span><svg class="ux-icon ux-icon--chevrons" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+</button>
+</div>
+</div>
+</aside>
+<main class="ux-inset" id="main">
+<header class="ux-inset__header">
+<button class="ux-sidebar-trigger" type="button" aria-label="Toggle sidebar"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+<nav class="ux-breadcrumb" aria-label="Breadcrumb"><ol><li><span aria-current="page">Dashboard</span></li></ol></nav>
+</header>
+<div class="ux-content">
+<h1 class="visually-hidden">Dashboard</h1>
+<div class="ux-toolbar" aria-label="Dashboard filters" role="group">
+<div class="ux-tabs" role="tablist" aria-label="Period"><button class="ux-tabs__tab" role="tab" aria-selected="false" type="button">September</button><button class="ux-tabs__tab is-active" role="tab" aria-selected="true" type="button">October</button><button class="ux-tabs__tab" role="tab" aria-selected="false" type="button">Quarter</button></div>
+<div class="ux-select-wrap ux-toolbar__select"><select class="ux-select" aria-label="Account"><option>All accounts</option><option>Everyday Checking</option></select><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+<p class="ux-row ux-muted ux-toolbar__right" role="status"><svg class="ux-icon ux-spinner" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Updating…</p>
+</div>
+<div class="ux-grid-3" aria-busy="true">
+<section class="ux-card ux-stat" aria-labelledby="st-networth">
+<div class="ux-stat__label"><h2 id="st-networth">Net worth</h2><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg></div>
+<span class="ux-skeleton ux-skeleton--text ux-skeleton--w60"></span><span class="ux-skeleton ux-skeleton--text ux-skeleton--w80"></span><span class="ux-skeleton ux-skeleton--chart"></span>
+</section>
+<section class="ux-card ux-stat" aria-labelledby="st-spent">
+<div class="ux-stat__label"><h2 id="st-spent">Spent in October</h2><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17V7"/><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg></div>
+<p class="ux-stat__value">$2,225.98</p>
+<p class="ux-stat__delta">of a <strong>$3,200.00</strong> budget · 19 days left</p>
+<div class="ux-progress" role="progressbar" aria-label="Budget used" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"><div class="ux-progress__bar" style="width:70%"></div></div>
+</section>
+<section class="ux-card ux-stat" aria-labelledby="st-income">
+<div class="ux-stat__label"><h2 id="st-income">Income in October</h2><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></div>
+<p class="ux-stat__value">$5,850.00</p>
+<p class="ux-stat__delta ux-stat__delta--down"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 17h6v-6"/><path d="m22 17-8.5-8.5-5 5L2 7"/></svg><strong>&minus;4.9%</strong> vs September</p>
+<ul class="ux-mini-list"><li><span>Meridian Health payroll</span><strong>$4,950.00</strong></li><li><span>Harbor Studio invoice</span><strong>$900.00</strong></li></ul>
+</section>
+</div>
+<div class="ux-dash-2">
+<section class="ux-card" aria-labelledby="cf-title">
+<div class="ux-card__header ux-card__header--row">
+<div class="ux-stack ux-stack--xs"><h2 class="ux-card__title" id="cf-title">Cash flow</h2><p class="ux-card__desc">Income and spending, last 6 months</p></div>
+<div class="ux-chart-legend"><span><i class="is-2"></i>Income</span><span><i class="is-1"></i>Spending</span></div>
+</div>
+<div class="ux-card__content ux-card__content--chart ux-is-busy"><div class="ux-chart-frame">
+<div class="ux-chart-y" aria-hidden="true"><span>$8k</span><span>$6k</span><span>$4k</span><span>$2k</span><span>$0</span></div>
+<div class="ux-chart-plot">
+<svg class="ux-chart-svg" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Grouped bar chart. Income: May $5,850, Jun $5,850, Jul $6,320, Aug $5,850, Sep $6,150, Oct $5,850 so far. Spending: May $3,912, Jun $4,406, Jul $3,688, Aug $4,951, Sep $4,247, Oct $2,226 so far."><line class="ux-chart__grid" x1="0" x2="600" y1="0" y2="0"/><line class="ux-chart__grid" x1="0" x2="600" y1="50" y2="50"/><line class="ux-chart__grid" x1="0" x2="600" y1="100" y2="100"/><line class="ux-chart__grid" x1="0" x2="600" y1="150" y2="150"/><line class="ux-chart__baseline" x1="0" x2="600" y1="200" y2="200"/><rect class="ux-chart__bar ux-chart__bar--2" x="24" y="53.8" width="24" height="146.2" rx="3"/><rect class="ux-chart__bar ux-chart__bar--1" x="52" y="102.2" width="24" height="97.8" rx="3"/><rect class="ux-chart__bar ux-chart__bar--2" x="124" y="53.8" width="24" height="146.2" rx="3"/><rect class="ux-chart__bar ux-chart__bar--1" x="152" y="89.9" width="24" height="110.1" rx="3"/><rect class="ux-chart__bar ux-chart__bar--2" x="224" y="42.0" width="24" height="158.0" rx="3"/><rect class="ux-chart__bar ux-chart__bar--1" x="252" y="107.8" width="24" height="92.2" rx="3"/><rect class="ux-chart__bar ux-chart__bar--2" x="324" y="53.8" width="24" height="146.2" rx="3"/><rect class="ux-chart__bar ux-chart__bar--1" x="352" y="76.2" width="24" height="123.8" rx="3"/><rect class="ux-chart__bar ux-chart__bar--2" x="424" y="46.2" width="24" height="153.8" rx="3"/><rect class="ux-chart__bar ux-chart__bar--1" x="452" y="93.8" width="24" height="106.2" rx="3"/><rect class="ux-chart__bar ux-chart__bar--2" x="524" y="53.8" width="24" height="146.2" rx="3"/><rect class="ux-chart__bar ux-chart__bar--1" x="552" y="144.3" width="24" height="55.6" rx="3"/></svg>
+<div class="ux-chart-x" aria-hidden="true"><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span></div>
+</div>
+</div>
+<dl class="ux-kpis"><div><dt>Avg. monthly income</dt><dd>$5,978.33</dd></div><div><dt>Avg. monthly spending</dt><dd>$4,240.80</dd></div><div><dt>Savings rate, Sep</dt><dd>30.9%</dd></div></dl></div>
+</section>
+<section class="ux-card" aria-labelledby="cat-title">
+<div class="ux-card__header"><h2 class="ux-card__title" id="cat-title">Spending by category</h2><p class="ux-card__desc">October budgets</p></div>
+<div class="ux-card__content"><ul class="ux-meter-list"><li class="ux-meter"><div class="ux-meter__row"><span class="ux-row"><svg class="ux-icon ux-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Housing</span><strong>$1,850.00<span class="ux-muted"> / $1,850</span></strong></div>
+<div class="ux-meter__track"><div class="ux-meter__fill" style="width:100%"></div></div></li><li class="ux-meter"><div class="ux-meter__row"><span class="ux-row"><svg class="ux-icon ux-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>Groceries</span><strong>$146.49<span class="ux-muted"> / $600</span></strong></div>
+<div class="ux-meter__track"><div class="ux-meter__fill" style="width:24%"></div></div></li><li class="ux-meter"><div class="ux-meter__row"><span class="ux-row"><svg class="ux-icon ux-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>Shopping</span><strong>$129.95<span class="ux-muted"> / $250</span></strong></div>
+<div class="ux-meter__track"><div class="ux-meter__fill" style="width:52%"></div></div></li><li class="ux-meter"><div class="ux-meter__row"><span class="ux-row"><svg class="ux-icon ux-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></svg>Utilities</span><strong>$58.40<span class="ux-muted"> / $180</span></strong></div>
+<div class="ux-meter__track"><div class="ux-meter__fill" style="width:32%"></div></div></li><li class="ux-meter"><div class="ux-meter__row"><span class="ux-row"><svg class="ux-icon ux-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>Transport</span><strong>$18.90<span class="ux-muted"> / $160</span></strong></div>
+<div class="ux-meter__track"><div class="ux-meter__fill" style="width:12%"></div></div></li><li class="ux-meter"><div class="ux-meter__row"><span class="ux-row"><svg class="ux-icon ux-muted" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>Subscriptions</span><strong>$15.49<span class="ux-muted"> / $80</span></strong></div>
+<div class="ux-meter__track"><div class="ux-meter__fill" style="width:19%"></div></div></li></ul></div>
+</section>
+</div>
+<div class="ux-dash-2">
+<section class="ux-card" aria-labelledby="rt-title">
+<div class="ux-card__header ux-card__header--row">
+<div class="ux-stack ux-stack--xs"><h2 class="ux-card__title" id="rt-title">Recent transactions</h2><p class="ux-card__desc">12 this month · 1 needs review</p></div>
+<a class="ux-btn ux-btn--outline ux-btn--sm" href="resource-list.html">View all</a>
+</div>
+<div class="ux-card__content"><div class="ux-table-wrap">
+<table class="ux-table">
+<thead><tr><th scope="col">Date</th><th scope="col">Payee</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col" class="ux-num">Amount</th></tr></thead>
+<tbody>
+<tr><td class="ux-muted">Oct 12</td>
+<td><div class="ux-cell-payee"><span class="ux-cat-icon"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg></span><span class="ux-cell-payee__text"><a class="ux-table__primary" href="resource-form.html">Fern &amp; Co. Coffee</a><span class="ux-small ux-muted">Card ••7731</span></span></div></td>
+<td><span class="ux-badge ux-badge--outline">Dining</span></td><td><span class="ux-badge ux-badge--outline ux-badge--status"><svg class="ux-icon ux-status-icon--muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Pending</span></td><td class="ux-num ux-amount">&minus;$6.75</td></tr>
+<tr><td class="ux-muted">Oct 11</td>
+<td><div class="ux-cell-payee"><span class="ux-cat-icon"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg></span><span class="ux-cell-payee__text"><a class="ux-table__primary" href="resource-form.html">Greenleaf Market</a><span class="ux-small ux-muted">Card ••7731</span></span></div></td>
+<td><span class="ux-badge ux-badge--outline">Groceries</span></td><td><span class="ux-badge ux-badge--outline ux-badge--status"><svg class="ux-icon ux-status-icon--ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>Cleared</span></td><td class="ux-num ux-amount">&minus;$84.12</td></tr>
+<tr><td class="ux-muted">Oct 10</td>
+<td><div class="ux-cell-payee"><span class="ux-cat-icon"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></svg></span><span class="ux-cell-payee__text"><a class="ux-table__primary" href="resource-form.html">Portland Water Bureau</a><span class="ux-small ux-muted">Autopay</span></span></div></td>
+<td><span class="ux-badge ux-badge--outline">Utilities</span></td><td><span class="ux-badge ux-badge--outline ux-badge--status"><svg class="ux-icon ux-status-icon--ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>Cleared</span></td><td class="ux-num ux-amount">&minus;$58.40</td></tr>
+<tr><td class="ux-muted">Oct 10</td>
+<td><div class="ux-cell-payee"><span class="ux-cat-icon"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span><span class="ux-cell-payee__text"><a class="ux-table__primary" href="resource-form.html">Metro Transit</a><span class="ux-small ux-muted">Monthly pass</span></span></div></td>
+<td><span class="ux-badge ux-badge--outline">Transport</span></td><td><span class="ux-badge ux-badge--outline ux-badge--status"><svg class="ux-icon ux-status-icon--ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>Cleared</span></td><td class="ux-num ux-amount">&minus;$18.90</td></tr>
+<tr><td class="ux-muted">Oct 09</td>
+<td><div class="ux-cell-payee"><span class="ux-cat-icon"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg></span><span class="ux-cell-payee__text"><a class="ux-table__primary" href="resource-form.html">Harbor Studio</a><span class="ux-small ux-muted">Invoice #2026-041</span></span></div></td>
+<td><span class="ux-badge ux-badge--outline">Income</span></td><td><span class="ux-badge ux-badge--outline ux-badge--status"><svg class="ux-icon ux-status-icon--ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>Cleared</span></td><td class="ux-num ux-amount ux-amount--in">+$900.00</td></tr>
+<tr><td class="ux-muted">Oct 08</td>
+<td><div class="ux-cell-payee"><span class="ux-cat-icon"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg></span><span class="ux-cell-payee__text"><a class="ux-table__primary" href="resource-form.html">Streamly</a><span class="ux-small ux-muted">Family plan</span></span></div></td>
+<td><span class="ux-badge ux-badge--outline">Subscriptions</span></td><td><span class="ux-badge ux-badge--outline ux-badge--status"><svg class="ux-icon ux-status-icon--ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>Cleared</span></td><td class="ux-num ux-amount">&minus;$15.49</td></tr>
+</tbody>
+</table>
+</div></div>
+</section>
+<section class="ux-card" aria-labelledby="acc-title">
+<div class="ux-card__header ux-card__header--row">
+<div class="ux-stack ux-stack--xs"><h2 class="ux-card__title" id="acc-title">Accounts</h2><p class="ux-card__desc">Synced 4 minutes ago</p></div>
+<button class="ux-btn ux-btn--ghost ux-btn--icon-sm" type="button" aria-label="Add account"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+</div>
+<div class="ux-card__content"><ul class="ux-list"><li class="ux-list__item"><span class="ux-list__icon"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg></span><span class="ux-list__text"><span class="ux-list__title">Everyday Checking</span><span class="ux-list__meta">Northbank · ••4821</span></span><span class="ux-list__value">$6,482.19</span></li><li class="ux-list__item"><span class="ux-list__icon"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/></svg></span><span class="ux-list__text"><span class="ux-list__title">High-Yield Savings</span><span class="ux-list__meta">Northbank · ••9310</span></span><span class="ux-list__value">$18,240.00</span></li><li class="ux-list__item"><span class="ux-list__icon"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/><path d="M6 14h2"/></svg></span><span class="ux-list__text"><span class="ux-list__title">Rewards Visa</span><span class="ux-list__meta">Cobalt Card · ••7731</span></span><span class="ux-list__value ux-amount--out">&minus;$1,236.48</span></li><li class="ux-list__item"><span class="ux-list__icon"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg></span><span class="ux-list__text"><span class="ux-list__title">Brokerage</span><span class="ux-list__meta">Fidelis · ••2208</span></span><span class="ux-list__value">$24,728.19</span></li></ul></div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<?php
+/*
+ * The product roadmap for whoever holds the public link. No dashboard,
+ * no project internals: versions and story titles only.
+ */
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+    <title><?= $this->e($product) ?> — Roadmap</title>
+    <?php /* The page of the product: no icon of ours, and no request for one that is not there. */ ?>
+    <link rel="icon" href="data:,">
+    <style>
+        <?= $this->include('shared/tokens', scope: get_defined_vars()), "\n" ?>
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            line-height: 1.55;
+            background: var(--background);
+            color: var(--foreground);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+        h1 { margin: 0 0 8px; font-size: 1.875rem; font-weight: 700; letter-spacing: -0.025em; }
+        h3 { margin: 0; font-size: 1.05rem; }
+        h4 { margin: 2px 0 4px; font-size: 1.05rem; }
+        .lead { margin: 0 0 28px; color: var(--muted-foreground); }
+        .hint { margin: 0; color: var(--muted-foreground); font-size: 0.88rem; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs); }
+        .roadmap-lanes { display: grid; gap: 28px; }
+        .roadmap-lane-head { margin-bottom: 10px; }
+        .roadmap-lane-head .hint { margin-top: 2px; }
+        .roadmap-empty { margin: 0; color: var(--muted-foreground); }
+        .roadmap-version { padding: 16px 18px; margin-bottom: 12px; }
+        .roadmap-version-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 16px; margin-bottom: 8px; }
+        .roadmap-label { margin: 0; color: var(--muted-foreground); font-size: 0.75rem; font-weight: 500; }
+        .roadmap-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .chip { display: inline-flex; padding: 1px 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--secondary); color: var(--secondary-foreground); font-size: 0.75rem; font-weight: 500; }
+        .chip.live { border-color: color-mix(in oklab, var(--ok-fill) 40%, var(--border)); background: color-mix(in oklab, var(--ok-fill) 12%, transparent); color: var(--ok); }
+        .roadmap-group { margin: 12px 0 4px; font-size: 0.82rem; color: var(--foreground); }
+        .roadmap-items { margin: 0; padding: 0; list-style: none; }
+        .roadmap-items li { padding: 8px 0; border-top: 1px solid var(--border); }
+        .roadmap-items li .hint { display: block; margin-top: 2px; }
+        footer { margin-top: 36px; color: var(--muted-foreground); font-size: 0.82rem; }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <h1><?= $this->e($product) ?></h1>
+        <p class="lead"><?= $this->e($intro ?: 'What is shipping, what is next, and what is already out.') ?></p>
+
+        <?php if ($empty): ?>
+            <p class="hint">The roadmap has no versions yet.</p>
+        <?php else: ?>
+            <?= $this->include('roadmap/lanes', ['lanes' => $lanes, 'team' => false], get_defined_vars()) ?>
+        <?php endif ?>
+
+        <footer>Updated <?= $this->e($updated_at) ?>.</footer>
+    </main>
+</body>
+</html>

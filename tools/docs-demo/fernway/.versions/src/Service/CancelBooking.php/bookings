@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Service;
+
+use App\Entity\Booking;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
+
+final readonly class CancelBooking
+{
+    public function __construct(private EntityManagerInterface $entityManager, private ClockInterface $clock, private LoggerInterface $logger)
+    {
+    }
+
+    public function cancel(Booking $booking): void
+    {
+        $booking->cancel($this->clock->now());
+        $this->entityManager->flush();
+        $this->logger->info('Booking cancelled', ['booking' => $booking->id, 'session' => $booking->classSession->id]);
+    }
+}

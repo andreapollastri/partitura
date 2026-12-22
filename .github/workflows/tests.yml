@@ -1,0 +1,125 @@
+name: tests
+
+# The skills, the design systems, and the rules under resources/ are covered by
+# the suite, so only the files no test reads are left out.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "LICENSE"
+      - "netlify.toml"
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "LICENSE"
+      - "netlify.toml"
+
+# A newer push to the same branch supersedes the run in flight.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+  COMPOSER_PROCESS_TIMEOUT: 0
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      # The lowest and the highest PHP each line of Symfony supports; the
+      # versions in between add minutes, not coverage.
+      matrix:
+        include:
+          - php: "8.2"
+            symfony: "6.4.*"
+          - php: "8.2"
+            symfony: "7.4.*"
+          - php: "8.5"
+            symfony: "7.4.*"
+          - php: "8.4"
+            symfony: "8.*"
+          - php: "8.6"
+            symfony: "8.*"
+
+    name: PHP ${{ matrix.php }} / Symfony ${{ matrix.symfony }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, curl, libxml, mbstring, zip, intl, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2, flex
+
+      - name: Composer cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-php${{ matrix.php }}-symfony${{ matrix.symfony }}-${{ hashFiles('composer.json') }}
+          restore-keys: |
+            composer-${{ runner.os }}-php${{ matrix.php }}-symfony${{ matrix.symfony }}-
+            composer-${{ runner.os }}-php${{ matrix.php }}-
+
+      # Flex holds every component of Symfony on the line of this job.
+      - name: Install dependencies
+        env:
+          SYMFONY_REQUIRE: ${{ matrix.symfony }}
+        run: composer update --prefer-dist --no-progress --no-scripts
+
+      - name: Run tests
+        run: composer test
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    name: Lint & static analysis
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: dom, curl, libxml, mbstring, zip, intl
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-lint-${{ hashFiles('composer.json') }}
+          restore-keys: composer-${{ runner.os }}-lint-
+
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-progress --no-scripts
+
+      - name: PHPStan result cache
+        uses: actions/cache@v6
+        with:
+          path: /tmp/phpstan
+          key: phpstan-${{ github.sha }}
+          restore-keys: phpstan-
+
+      - name: composer.json
+        run: composer validate --strict
+
+      - name: PHP-CS-Fixer
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
+
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G

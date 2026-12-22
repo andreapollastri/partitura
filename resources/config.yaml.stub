@@ -1,0 +1,100 @@
+connector: file
+
+settings:
+  effort: STANDARD
+  backlog: STANDARD
+  git_mode: GITFLOW
+  testing: NORMAL
+  # Account mode — NONE, FREELANCE, or COMPANY. Unlocks /partitura/economics.
+  account: NONE
+  # What partitura:quality checks — ALL (the whole repository) or CHANGED (the files the branch changed, for a codebase never formatted).
+  quality_scope: ALL
+  auto_approve: false
+  lucille: true
+  # Decision journal + regression guard (.partitura/decisions.yaml) — ON by default.
+  decision_log: true
+  # Per spec/task file + line-range history (.partitura/code-history.yaml) — OFF by default.
+  code_history: false
+  # Semver release ledger + Gitflow release branches — OFF by default.
+  release_mode: false
+  # Living project handbook (.partitura/docs/handbook/) — OFF by default.
+  project_docs: false
+  # Prior-art search for existing open-source / packaged solutions at inception — ON by default.
+  prior_art: true
+  # Workflow hooks (.partitura/hooks.yaml) — your commands and skills on the loop's transitions — OFF by default.
+  hooks: false
+  # Two-week sprints on the Board, the Plan, and in planning — OFF by default.
+  sprints: false
+  # Public product roadmap at a token link — OFF by default.
+  public_roadmap: false
+  # Require the API token on /partitura/api/* in dev too — OFF by default (outside dev it is always required).
+  api_auth: false
+  # Run the static security scan (Psalm taint analysis) in /mate-partitura-review + pre-ship — OFF by default.
+  security_scan: false
+  # Security findings read from a scanner — OFF by default. security_provider: aikido | hackly.
+  security: false
+  security_provider: ''
+  aikido: false
+  errors: false
+  boogle: false
+  errors_provider: ''
+  github: false
+  gitlab: false
+  bitbucket: false
+  azure: false
+  notifications: false
+  notify_slack: false
+  notify_discord: false
+  notify_telegram: false
+
+# External frontend repo — absolute path in PARTITURA_FRONTEND_REPO_PATH (.env.local); the rest here.
+# projects: workspace projects of this product in a monorepo (Nx, Angular CLI, pnpm/yarn workspaces, Turborepo).
+# mode: driven (Partitura writes the frontend) | handoff (the frontend team builds from partitura:frontend-brief).
+frontend:
+  stack: null
+  projects: []
+  mode: driven
+
+paths:
+  prd: .partitura/docs/PRD.md
+  mockups: .partitura/mockups/
+  test_results: .partitura/docs/test-results/
+  review: .partitura/docs/review/
+  security: .partitura/docs/security/
+  launch: .partitura/docs/launch/
+  support: .partitura/docs/support/
+  dev_docs: .partitura/docs/devs/
+  client_materials: .partitura/client-materials/
+  legacy: .partitura/legacy/
+  research: .partitura/research/
+  design_systems: .partitura/design-systems/
+  usage: .partitura/usage/
+  choices: .partitura/choices.yaml
+  schedule: .partitura/usage/schedule.yaml
+  decisions: .partitura/decisions.yaml
+  code_history: .partitura/code-history.yaml
+  releases: .partitura/releases.yaml
+  roadmap: .partitura/roadmap.yaml
+  release_notes: .partitura/docs/releases/
+  project_docs: .partitura/docs/handbook/
+  custom_skills: .partitura/skills/
+  economics: .partitura/economics.yaml
+  economics_snapshot: .partitura/economics.snapshot.yaml
+  economics_quote: .partitura/docs/quote.md
+  economics_market: .partitura/economics.market.yaml
+  frontend_briefs: .partitura/docs/frontend-briefs/
+  upgrades: .partitura/docs/upgrades/
+  hooks: .partitura/hooks.yaml
+
+workflow:
+  statuses:
+    todo: TODO
+    planned: PLANNED
+    in_progress: IN PROGRESS
+    review: REVIEW
+    done: DONE
+
+file:
+  backlog: .partitura/backlog.yaml
+  specs: .partitura/specs/
+  planning: .partitura/plans/

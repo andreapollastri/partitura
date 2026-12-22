@@ -1,0 +1,104 @@
+<?php
+
+return [
+    'path' => '/docs/dashboard/',
+    'title' => 'The dashboard',
+    'description' => 'The Partitura dashboard at /partitura: board, global search, stories, plan, versions, roadmap, design, MCP servers, the agent chat, and read-only tools for the app — database, logs, mail, Messenger, dumps, Git.',
+    'lead' => 'Your app serves it at <code>/partitura</code>: everything the skills wrote, drawn for the people who do not open an editor — and a few tools every Symfony developer opens ten times a day.',
+    'og' => ['title' => 'The Partitura dashboard', 'kicker' => 'Docs · See'],
+    'body' => function () { ?>
+
+<p>The dashboard is built on <a href="https://ui.shadcn.com">shadcn/ui</a> tokens in plain CSS — no build step, no web font, nothing remote — in light and dark, on a phone too. A sidebar that folds to its icons (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>B</kbd>), a breadcrumb, the signed-in user top right, and the installed version at its foot. Who gets in follows <code>APP_ENV</code>: open on your machine, a sign-in on every shared host, hidden in production — see <a href="/docs/access/">Sign-in, roles &amp; passkeys</a>.</p>
+<?= shot('board-dark', 'The Board of Fernway in dark mode', ['caption' => 'The Board, in dark mode.']) ?>
+
+<h2 id="search">Search</h2>
+<p><strong>Search Partitura…</strong> in the header — or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd>, or <kbd>/</kbd> anywhere you are not typing — searches everything Partitura keeps, as you type: stories and tasks, the technical plans, the PRD section by section, the decisions, the versions and their release notes, the documents under <code>.partitura/docs/</code> and <code>research/</code>, the mockups, the inception, the skills, and the settings.</p>
+<ul>
+  <li><strong>Matching</strong> — case and accents do not matter, every word must be found, a word in a title weighs more, and a code typed whole (<code>US-012</code>, <code>TASK-03</code>, <code>FR-004</code>, <code>release_mode</code>) comes first.</li>
+  <li><strong>Where it opens</strong> — on its place: a task inside its story, the PRD on its section, a decision in the timeline, a setting on Settings. A document opens in a reader with the words marked.</li>
+  <li><strong>All results</strong> — <kbd>Enter</kbd> with nothing selected opens <code>/partitura/search</code>, with a filter per kind. A role finds only what it may open.</li>
+</ul>
+<?= shot('search', 'The command menu of the dashboard searching for waitlist: a story, a done story, two tasks, and the plan', ['url' => 'fernway.test/partitura']) ?>
+<p>The same search answers from the shell — <code>php bin/console partitura:search stripe webhook --in=documents</code> — and to agents through the MCP <code>SearchTool</code>.</p>
+
+<h2 id="board">Board</h2>
+<p>Every story by status, with search and filters on priority, epic, and status — or grouped by <strong>version</strong> or <strong>sprint</strong>, scoped to the versions you pick. A card shows the code, the title, the points, the priority, the version and sprint, the progress of its tasks, a mockup badge, and the merge that closed it. <strong>Download status</strong> and <strong>Download epics</strong> save the board as Markdown, filters included.</p>
+<p>Above the columns, <strong>Next step</strong> says where the work stands — the story in progress, its next task, what waits for a person — with the skill that goes on, to copy or to open on the Agent page. It is what <a href="/docs/mcp-cli-api/#next"><code>partitura:next</code></a> tells an agent.
+<?= shot('board-versions', 'The Board grouped by version: 0.1.0, 0.2.0, 0.3.0', ['url' => 'fernway.test/partitura?group=version']) ?>
+<div class="shot-phones">
+  <?= shot('board-mobile', 'The Board on a phone', ['url' => false, 'sizes' => '260px', 'caption' => 'The Board on a phone']) ?>
+  <?= shot('spec-mobile', 'A story on a phone', ['url' => false, 'sizes' => '260px', 'caption' => 'A story on a phone']) ?>
+</div>
+
+<h2 id="a-story">A story</h2>
+<p>A story opens on its <strong>TL;DR</strong>, then its body — the screens drawn, the Mermaid diagrams sketched — and its mockups in a frame of their own (desktop, tablet, phone; <strong>Open externally</strong> for a tab), then its plan and tasks (each task an anchor, so the search can open it), its mockups, its decisions, the open questions that hold the plan, and the <strong>Verification</strong> table of <code>partitura:verify</code>. <strong>Download spec</strong> saves all of it as one Markdown file.</p>
+<?= shot('spec', 'The story US-006 on the dashboard: its metadata, user story, and screens', ['url' => 'fernway.test/partitura/specs/US-006']) ?>
+
+<h2 id="plan">Plan</h2>
+<p>Epics — or versions, or sprints — with milestones, schedule criticality, and the delivery forecast: a dependency-aware Gantt with open work queued from today. <strong>Estimates: Traditional · With AI</strong> lays it out either way, and the page says when the work ends both ways. <strong>Download plan</strong> saves it as Markdown.</p>
+<?= shot('plan', 'The Plan: release milestones, the forecast, and the Gantt by epic', ['url' => 'fernway.test/partitura/plan']) ?>
+
+<h2 id="prd-and-inception">PRD and inception</h2>
+<p>The PRD rendered, with a search of its own, the decision journal as a timeline, and two downloads: the PRD, and a functional analysis summary with the requirements numbered by priority. Inception shows the answers that shaped the product.</p>
+<?= shot('prd', 'The PRD page: the rendered PRD and its sections', ['url' => 'fernway.test/partitura/prd']) ?>
+
+<h2 id="design">Design</h2>
+<p>Every screen of the mockups as a card. A click opens the mockup as a site you browse — prev and next through every flow, the styles side by side with <strong>Use this style</strong>, and a zip to download.</p>
+
+<h2 id="settings-and-skills">Settings, skills, docs</h2>
+<p><strong>Settings</strong> explains every mode of the project and its options. <strong>Skills</strong> lists every skill your agents can run — Partitura’s, Mate’s, another package’s, your own — and which agent has it, and shows what the agents are told: <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and the rules around them. <strong>Docs</strong> is the delivery loop and the persona roster, in the app.</p>
+
+<h2 id="mcp-servers">MCP servers</h2>
+<p>Partitura’s own MCP server — the stdio command and the HTTP address — and every MCP server of every agent of the project as one list. Admins add a server to all agents at once from a catalog (Linear, GitHub, Sentry, Notion, Figma, Context7, Playwright), remove one, and check whether a remote one answers. More in <a href="/docs/mcp-cli-api/#mcp-servers-of-the-project">MCP, CLI &amp; API</a>.</p>
+<?= shot('mcp-servers', 'The MCP servers page: Partitura over stdio and HTTP, and the servers of the project', ['url' => 'fernway.test/partitura/mcp-servers']) ?>
+
+<h2 id="agent">Agent</h2>
+<p>For admins, on your own machine: a chat with the coding agent installed there — <strong>Claude Code</strong>, <strong>Cursor</strong>, or <strong>Codex</strong> — on your own plan or API key, to start the work of Partitura without a terminal. <kbd>/</kbd> lists the skills, every command, edit, and to-do shows as it happens, and a question or a permission request of the agent is a card you answer on the page.</p>
+<?= shot('agent-question', 'The Agent page in the middle of a turn: the agent read the story, and asks its open question as a card with three options', ['url' => 'fernway.test/partitura/agent', 'caption' => 'The agent plans a story, and asks its open question where you are.']) ?>
+<ul>
+  <li><strong>Agents &amp; accounts</strong> — what the machine has of each command line, the plan or the API key each runs on, and <strong>Sign in here</strong>: the sign-in of the command line itself, on a terminal the page shows.</li>
+  <li><strong>How much it may do</strong> — per chat: <em>Ask first</em>, <em>Accept edits</em>, <em>Plan</em>, and the other modes of each agent. Cursor and Codex cannot ask a page: they run in the mode you pick.</li>
+  <li><strong>With the page closed</strong> — the agent runs in a process of its own, and the chat is there when you come back.</li>
+</ul>
+<p>The page is served on a developer’s machine only (<code>APP_ENV=dev</code>), and never in production. Everything about it — a first turn in pictures, the modes, the accounts, how it runs, what to do when a turn does not start — is on <a href="/docs/agent/">The agent on the dashboard</a>.</p>
+
+<h2>Insights</h2>
+<p><strong>Forecast</strong>, <strong>Usage</strong>, and <strong>Economics</strong> are on <a href="/docs/economics/">Economics &amp; forecasts</a>; <strong>Security</strong>, <strong>SBOM</strong>, and <strong>Errors</strong> on <a href="/docs/security/">Security &amp; quality</a>.</p>
+
+<h2>Tools for the app</h2>
+<p>These pages read the application the dashboard runs in. They never write, they follow the role, and they never show a secret.</p>
+
+<h3 id="file-manager">File manager</h3>
+<p>For admins: the five folders you hand the skills — <code>brand/</code>, <code>client-materials/</code>, <code>design-systems/</code>, <code>legacy/</code>, <code>skills/</code> — to browse, preview (PDFs read in the page), upload (whole folders keep their structure), rename, delete, and zip. A sixth, <strong>Project</strong>, shows the application itself, read only, with credentials masked and dot folders left out.</p>
+
+<h3 id="database">Database</h3>
+<p>The tables and views of the Doctrine connections, whatever the driver: rows with sort, search, and foreign keys that lead to the row they point at; the structure and the <code>CREATE</code> statement; a <strong>diagram</strong> of the tables and their keys, as SVG or PDF; the <strong>migrations</strong> that ran and the ones to run. Downloads: the whole database as SQL, the structure alone, a Doctrine migration of it, and fixtures — with <strong>Anonymize personal data</strong>. Passwords and tokens are never shown; a developer in production sees anonymized rows only.</p>
+<?= shot('database-diagram', 'The database diagram of Fernway: every table with its columns and the foreign keys between them', ['url' => 'fernway.test/partitura/database?view=diagram']) ?>
+
+<h3 id="anonymization">Anonymization</h3>
+<p>For admins: what every column becomes in an anonymized copy — keep, hide, same shape, or any Faker formatter in any of its locales — with an example beside it. Safe defaults for every column with no line of its own; the same value always becomes the same replacement, so relations survive. The map is <code>anonymization.yaml</code>, committed.</p>
+
+<h3 id="logs">Logs</h3>
+<p>The log files of the app read as entries, the newest first: by level, period, or words, or with the repeats counted. An exception shows where it was thrown and the frames of your code apart from the framework’s. Passwords, tokens, keys, and cookies are <code>[REDACTED]</code>, on screen and in the download. Any size: a file is read from its end.</p>
+<?= shot('logs', 'The Logs page: a ClassFullException opened on the frames of the application', ['url' => 'fernway.test/partitura/logs']) ?>
+
+<h3 id="symfony">Symfony</h3>
+<p>Five tabs: the drivers in use and what is cached; the <strong>Scheduler</strong>, next run first; <strong>Messenger</strong>, transport by transport — messages waiting, delayed, and failed; every <strong>mail</strong> the app sent, as it left; every <strong>dump</strong>, with the line that dumped it. Mail and dumps are kept on a developer’s machine only.</p>
+<div class="shot-pair">
+  <?= shot('symfony-mail', 'A booking confirmation as the application sent it', ['url' => 'fernway.test/partitura/symfony/mail', 'sizes' => '(max-width: 640px) 100vw, 390px']) ?>
+  <?= shot('symfony-messenger', 'Messenger: the messages waiting, delayed, and the failed ones', ['url' => 'fernway.test/partitura/symfony/messenger', 'sizes' => '(max-width: 640px) 100vw, 390px']) ?>
+</div>
+
+<h3 id="git">Git</h3>
+<p>Twelve months of contributions as a heatmap, every branch measured against the branch it is heading for, and the history drawn as a graph with each commit on the branch it was made on. Filter by developer.</p>
+<?= shot('git', 'The Git page: the history graph with Gitflow branches', ['url' => 'fernway.test/partitura/git']) ?>
+
+<h2>Workspace</h2>
+<ul>
+  <li><strong>About</strong> — Symfony, PHP, the database, and Node with their support windows, the packages that shape an upgrade, and every file that pins a version.</li>
+  <li><strong>Updates</strong> — for admins, from the version number at the foot of the sidebar: the installed version, the newest release, <strong>Check now</strong>, <strong>Update</strong>, <strong>Force update</strong>, nightly updates, and the last run as a terminal — the colours Composer and the console wrote, followed line by line while the update runs (see <a href="/docs/upgrading/">Upgrading</a>).</li>
+  <li><strong>Users</strong>, <strong>API token</strong> — for admins, on <a href="/docs/access/">Sign-in, roles &amp; passkeys</a> and <a href="/docs/mcp-cli-api/#the-json-api">the API</a>.</li>
+</ul>
+<?= shot('updates-run', 'The Updates page: the last nightly run shown as a terminal — the commands, Composer’s line with the package in green and the versions in yellow, and the outcome', ['url' => 'fernway.test/partitura/updates', 'caption' => 'Updates: the last run, as the terminal it is.']) ?>
+<?php },
+];

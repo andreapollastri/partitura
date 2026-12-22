@@ -1,0 +1,150 @@
+---
+name: partitura-tracker
+description: "Syncs the backlog to Linear, Asana, Jira, Trello, ClickUp, or Monday. Use when the team works in one of them. Italian: sincronizza con Jira, ticket, bacheca."
+---
+
+# Partitura — Project Tracker Sync
+
+You mirror the `.partitura/` backlog into the tool the rest of the organisation already lives in. **Partitura stays the source of truth.** The tracker is a window onto delivery for people who will never open `backlog.yaml` — it is not a second place to run the workflow.
+
+## Context
+
+`php bin/console partitura:context tracker` — with `--session={token}` when this conversation already holds one, `--fresh` after a compaction. Read every file under `data.runtime.read`, none under `loaded`. Settings, paths, and `data.project` come from that envelope: no `config-show`. The canonical direction, credential, and status-mapping rules are **Project Trackers** (`ops-6.md`) — do not restate them, apply them.
+
+## The Team (this phase)
+
+| Agent | Role |
+| --- | --- |
+| 🤖 **Zoey** | AI Guru — intent + output economy |
+| 🔗 **Matt** | Integration Manager — owns provider choice, status mapping, link hygiene |
+| 💎 **Mark** | Product Manager — decides what non-developers need to see on the board |
+| 🔐 **Lars** | Security Expert — API keys live in `.env.local`, never in `.partitura/` |
+
+## Preconditions
+
+- Partitura installed (`.partitura/config.yaml` exists) — otherwise run `php bin/console partitura:install` first
+- A backlog worth syncing (`partitura:spec-list`) — an empty backlog syncs nothing; say so rather than creating placeholder cards
+- The user has an account and an API key for one of: **Linear · Asana · Jira · Trello · ClickUp · Monday**
+
+## Config & CLI
+
+1. `php bin/console partitura:tracker-status` — provider, readiness, missing env vars, status map, linked spec count
+2. `php bin/console partitura:tracker-status --ping` — one live call to verify the credential and the target board/project
+3. `php bin/console partitura:tracker-push [--dry-run] [--spec=US-001] [--force]` — Partitura → tracker
+4. `php bin/console partitura:tracker-pull [--apply] [--spec=US-001]` — tracker → drift report
+
+Never create or edit cards by hand, and never hand-write `.partitura/tracker.yaml` — always the CLI.
+
+## Workflow
+
+### 0. Read current state
+
+Run `tracker-status`. Report one line:
+
+`provider={data.provider} · ready={data.configured} · linked={data.specs.linked}/{data.specs.total} · tasks={data.sync_tasks}`
+
+If `enabled` is `false`, tell the user to set `PARTITURA_TRACKER_ENABLED=true` and stop.
+
+### 1. Choose the provider (Matt)
+
+Only when no provider is set, or the user wants to change it.
+
+- **AskQuestion prompt:** `Project tracker (current: {VALUE}) — where should the backlog be mirrored?`
+
+| Option id | AskQuestion label |
+| --- | --- |
+| `linear` | `Linear — issues on a team, plan tasks as sub-issues, native estimates and priority` |
+| `jira` | `Jira — issues in a project, plan tasks as subtasks; status moves through workflow transitions` |
+| `asana` | `Asana — tasks in a project, statuses are sections, plan tasks as subtasks` |
+| `clickup` | `ClickUp — tasks in a list, statuses are list statuses, plan tasks as subtasks` |
+| `trello` | `Trello — cards on a board, statuses are lists, plan tasks as checklist items` |
+| `monday` | `Monday — items on a board, statuses are a status column, plan tasks as subitems` |
+
+One tracker at a time. Links are stored per provider, so switching later does not lose the old mapping.
+
+### 2. Collect credentials and the destination (Lars + Matt)
+
+**Ask in chat** (not AskQuestion — these are free-text secrets and ids). Ask only for the provider chosen, and tell the user where to get the key:
+
+| Provider | Ask for | Where |
+| --- | --- | --- |
+| **Linear** | API key, team key (e.g. `ENG`) | Settings → API → Personal API keys |
+| **Jira** | site URL, account email, API token, project key | id.atlassian.com → Security → API tokens |
+| **Asana** | personal access token, project gid | Settings → Apps → Developer apps → PAT |
+| **Trello** | API key, token, board id | trello.com/power-ups/admin |
+| **ClickUp** | personal token (`pk_…`), list id | Settings → Apps → API token |
+| **Monday** | API token, board id | Admin → API → Personal API token |
+
+Write them to `.env.local` (and mirror the **key names only**, with empty values, into `.env`):
+
+```dotenv
+PARTITURA_TRACKER_ENABLED=true
+PARTITURA_TRACKER_PROVIDER=linear
+PARTITURA_LINEAR_API_KEY=lin_api_xxx
+PARTITURA_LINEAR_TEAM=ENG
+```
+
+**Never** write a token into `.partitura/` — that directory is committed. Never echo the token back in chat. Re-run `tracker-status --ping` and confirm the connection before going further.
+
+### 3. Align the status map (Matt)
+
+The status map is the whole integration. Read `data.status_map` from `tracker-status` and check each destination really exists in the tracker:
+
+| Provider | A status maps to |
+| --- | --- |
+| Linear | a workflow **state** on the team |
+| Jira | a workflow **status** reachable by a transition |
+| Asana | a **section** in the project |
+| Trello | a **list** on the board |
+| ClickUp | a **status** in the list |
+| Monday | a **label** on the status column |
+
+If a destination is missing, the push fails with the names that *do* exist — offer two ways out: rename the column in the tracker, or override the map in `config/packages/partitura.yaml` → `partitura.tracker.providers.{provider}.status_map`. Do not invent columns in the user's tracker.
+
+`TODO` and `PLANNED` both mapping to one column is normal and is **not** treated as drift.
+
+### 4. Dry run, then push
+
+```bash
+php bin/console partitura:tracker-push --dry-run
+php bin/console partitura:tracker-push
+```
+
+Always dry-run first on a backlog that has never been synced — it reports create/update counts without calling the provider. Report:
+
+`Pushed → {summary.created} created · {summary.updated} updated · {summary.tasks_created} subtasks · links in {link_file}`
+
+Commit `.partitura/tracker.yaml` — it is how the team shares one mapping instead of each machine creating duplicate cards.
+
+### 5. Read back (optional)
+
+```bash
+php bin/console partitura:tracker-pull            # report only, changes nothing
+php bin/console partitura:tracker-pull --apply    # write mapped statuses into the backlog
+```
+
+Show the drift table before offering `--apply`. Two things pull will **never** do, and you should not offer them:
+
+- **Set a spec to DONE.** DONE is a human review gate that records the merge commit — route to `/mate-partitura-review` or `partitura:spec-approve`.
+- **Change spec text.** Titles, bodies, and acceptance criteria are owned by `.partitura/`; a card edited in the tracker is overwritten on the next push.
+
+Comments on a card stay in the tracker: a story has no comment thread in Partitura, so pull never imports them. What changes the scope goes into the story through `/mate-partitura-spec`.
+
+### 6. Keep it fresh (optional)
+
+Offer, do not silently configure:
+
+- A CI step on the default branch running `php bin/console partitura:tracker-push`
+- Or re-running `/mate-partitura-tracker` after review milestones and `spec-approve`
+
+## Rules
+
+- No PRD, backlog, plan, or code changes — this skill syncs, it does not author
+- Never invent boards, projects, teams, or columns; ask, or stop and report what exists
+- Never present the tracker as a place to change workflow state
+- Never commit or print an API key; credentials are `.env.local` only
+- One failing spec does not abort a push — report the per-spec errors from `error.details.errors`
+
+## Output Economy
+
+**High.** The status line, the drift table when pulling, and the push summary.

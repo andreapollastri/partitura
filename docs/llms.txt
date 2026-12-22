@@ -1,0 +1,46 @@
+# Partitura
+
+> Partitura is an open-source Symfony bundle (andreapollastri/partitura, MIT) for spec-driven development with AI agents through Symfony AI Mate: an idea becomes a PRD, stories with wireframes, diagrams and numbered EARS acceptance criteria, a technical plan per story, code an agent writes task by task, tests that prove every criterion, and a release — every artifact a file in `.partitura/`, with a dashboard the app serves at `/partitura`. Version 1.0.0.
+
+Every console command answers one JSON envelope (`{"schema":"partitura/v1","kind":…,"data":…}`); `php bin/console partitura:context {skill}` gives an agent the files a skill needs; the `partitura` MCP server (stdio: `php bin/console partitura:mcp`; HTTP: `POST /partitura/mcp`) reads the backlog, a spec, the search, and diagnostics. The whole documentation as one text file: https://partitura.web.ap.it/llms-full.txt
+
+## Start
+
+- [Documentation](https://partitura.web.ap.it/docs/): The Partitura documentation: install it, learn the loop, write stories you can see and prove, run the skills, read the dashboard, and connect your agents, trackers, and scanners.
+- [Getting started](https://partitura.web.ap.it/docs/getting-started/): Install Partitura in a Symfony 6.4, 7, or 8 app with one command, connect the MCP server, and take your first story from an idea to reviewed code.
+- [How it works](https://partitura.web.ap.it/docs/how-it-works/): The Partitura loop from an idea to a release: skills, console commands, and files; the status of a story and its gates; the 30 personas; and what lands in .partitura/.
+- [Use cases](https://partitura.web.ap.it/docs/use-cases/): How teams use Partitura: a new product for a client, an app already in production, a Symfony bundle, a legacy rewrite, one more feature, a bug from production, a client who follows the work, an upgrade, a team on one server.
+
+## Build
+
+- [Stories you can see and prove](https://partitura.web.ap.it/docs/stories/): The PRD and the stories of Partitura: wireframes, Mermaid diagrams, numbered EARS acceptance criteria, open questions that hold the plan, partitura:verify, mockups and design systems.
+- [Skills](https://partitura.web.ap.it/docs/skills/): Every /mate-partitura-* skill of Partitura: inception, adopt, spec, feature, bug, triage, design, plan, implement, review, autopilot, ship, release, and the skills for security, errors, upgrades, trackers, and economics.
+- [Versions, sprints & Git](https://partitura.web.ap.it/docs/releases/): Semver versions as a dimension of the whole product, release notes, the public roadmap and its secret link, two-week sprints, and the Git modes of Partitura: Gitflow, release branches, one commit per task.
+- [Custom skills & hooks](https://partitura.web.ap.it/docs/customize/): Extend Partitura with your own slash commands in .partitura/skills/ and attach your team’s commands and skills to the transitions of the loop with workflow hooks.
+
+## See
+
+- [The dashboard](https://partitura.web.ap.it/docs/dashboard/): The Partitura dashboard at /partitura: board, global search, stories, plan, versions, roadmap, design, MCP servers, the agent chat, and read-only tools for the app — database, logs, mail, Messenger, dumps, Git.
+- [The agent on the dashboard](https://partitura.web.ap.it/docs/agent/): The Agent page of the Partitura dashboard: a chat with Claude Code, Cursor, or Codex on your own plan — skills from a slash, questions and permissions answered on the page, sign-in without a terminal, and how it runs underneath.
+- [Sign-in, roles & passkeys](https://partitura.web.ap.it/docs/access/): Who gets into the Partitura dashboard: open on your machine, a sign-in on shared hosts with passwords, an authenticator, or passkeys, four roles, and production hidden unless you force it.
+- [Economics & forecasts](https://partitura.web.ap.it/docs/economics/): Price a Symfony project with Partitura: hours from the plans, tax regimes of 38 countries, the client quote, AI or the traditional way and who keeps the saving, forecasts, and the time and tokens each story took.
+
+## Connect
+
+- [MCP, CLI & API](https://partitura.web.ap.it/docs/mcp-cli-api/): The partitura MCP server over stdio and HTTP and its read-only tools, the MCP servers of every agent as one list, the partitura:* console commands and their JSON envelope, and the read-only JSON API.
+- [Integrations](https://partitura.web.ap.it/docs/integrations/): Connect Partitura to GitHub, GitLab, Bitbucket, or Azure DevOps, Slack, Discord, or Telegram, Linear, Jira, Asana, Trello, ClickUp, or Monday, Backstage, and an external frontend repository.
+- [Security & quality](https://partitura.web.ap.it/docs/security/): The quality gate (PHP-CS-Fixer and PHPStan), the static security scan with Psalm, the SBOM and OSV.dev advisories, Aikido and Hackly findings, production errors from Sentry, Boogle and more, and the ship gate of Partitura.
+
+## Reference
+
+- [Configuration](https://partitura.web.ap.it/docs/configuration/): Every Partitura project setting — effort, backlog, git mode, testing, account, versions, sprints, hooks, scanners — how to change them, and the switches that live in .env.local.
+- [Upgrading](https://partitura.web.ap.it/docs/upgrading/): Keep Partitura current: composer update and partitura:update, nightly self-updates from the Updates page, and the skills that upgrade Symfony, PHP, and the database.
+- [What’s in 1.0](https://partitura.web.ap.it/docs/whats-new/): Partitura 1.0: the spec-driven process of Larapilot, written again for Symfony — a bundle, console commands, Symfony AI Mate, Doctrine, Messenger, and a dashboard at /partitura.
+
+## Elsewhere
+
+- [Source and README](https://github.com/andreapollastri/partitura): the package on GitHub
+- [Changelog](https://github.com/andreapollastri/partitura/blob/main/CHANGELOG.md)
+- [Packagist](https://packagist.org/packages/andreapollastri/partitura)
+- [Larapilot](https://larapilot.web.ap.it/): the same process for Laravel
+- [Studio](https://studio.web.ap.it/): the agents of the whole team, on one server

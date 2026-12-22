@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Sign-in, simple layout (login-05). Credentials are drawn.">
+<title>Log in - Ledgerly</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body class="ux-mockup">
+<!-- Sign-in: the login-05 block, with a password. SecurityBundle form_login on the server. A picture of the screen: no form, credentials drawn with .mock-field. Map: .ux-auth__brand = the logo link; .mock-label = Field:Label; .mock-field = Input; .ux-password__toggle = our eye toggle (InputGroup:Button + Stimulus); .ux-or-divider = Field:Separator; .ux-btn--block = Button with w-full; .ux-status = Alert or a flash message. -->
+<a class="visually-hidden ux-skip" href="#main">Skip to content</a>
+<main class="ux-auth" id="main">
+<!-- A picture of the sign-in screen: no form element, no input for credentials. -->
+<div class="ux-auth__box">
+<div class="ux-auth__head">
+<a class="ux-auth__brand" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 23.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V33a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zm10.5-8a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V33a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2zM26 7a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Ledgerly</span></a>
+<div class="ux-auth__titles"><h1 class="ux-auth__title">Log in to your account</h1><p class="ux-auth__desc">Enter your email and password below to log in</p></div>
+</div>
+<div class="ux-passkey-verify">
+<button class="ux-btn ux-btn--outline ux-btn--block" type="button"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>Sign in with a passkey</button>
+<div class="ux-or-divider"><span>Or continue with email</span></div>
+</div>
+<div class="ux-auth__form">
+<div class="ux-field"><span class="mock-label">Email address</span><div class="mock-field" role="img" aria-label="Email field, filled in">maya@okafor.family</div></div>
+<div class="ux-field"><div class="ux-field__row"><span class="mock-label">Password</span><a class="ux-text-link ux-text-link--sm" href="#">Forgot your password?</a></div>
+<div class="ux-password"><div class="mock-field mock-field--secret mock-field--focus" role="img" aria-label="Password field, filled in">••••••••••••</div><span class="ux-password__toggle" aria-hidden="true"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span></div></div>
+<div class="ux-check"><input class="ux-checkbox" id="remember" type="checkbox" checked><label for="remember">Remember me</label></div>
+<a class="ux-btn ux-btn--block" href="dashboard.html" role="button">Log in</a>
+</div>
+<p class="ux-auth__footer">Don't have an account? <a class="ux-text-link" href="auth-register.html">Sign up</a></p>
+<p class="ux-status ux-status--center" role="status">Your password has been reset. Log in with the new one.</p>
+</div>
+</main>
+</body>
+</html>

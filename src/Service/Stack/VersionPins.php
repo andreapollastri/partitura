@@ -1,0 +1,534 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Partitura\Service\Stack;
+
+/**
+ * The places outside the code that fix a version of the stack: the PHP a
+ * Dockerfile starts from, the MySQL image of a compose file, the Node of a
+ * CI job, the `type` of an Upsun application, the Symfony Flex may install.
+ * An upgrade that changes the code and forgets one of them ships an
+ * application its servers cannot run.
+ *
+ * Each pin is one line of one file, with what it pins (`php`, `symfony`,
+ * `node`, `mysql`, `mariadb`, `pgsql`) and the version as written.
+ */
+class VersionPins
+{
+    public const KINDS = ['php', 'symfony', 'node', 'mysql', 'mariadb', 'pgsql'];
+
+    private const LIMIT = 200;
+
+    /**
+     * Files read at the root of the project, besides the folders below.
+     *
+     * @var list<string>
+     */
+    private const ROOT_FILES = [
+        'composer.json', 'package.json', '.php-version', '.nvmrc', '.node-version', '.tool-versions',
+        'Dockerfile', 'docker-compose.yml', 'docker-compose.yaml', 'compose.yml', 'compose.yaml',
+        'docker-compose.override.yml', 'docker-compose.prod.yml', 'compose.override.yaml', 'compose.prod.yaml',
+        '.symfony.cloud.yaml', '.platform.app.yaml', 'serverless.yml', 'serverless.yaml', 'herd.yml', '.yerd.toml', '.lerd.yaml', '.ddev/config.yaml', '.lando.yml',
+        '.valetrc', 'mise.toml', '.mise.toml', 'fly.toml',
+        'nixpacks.toml', '.gitlab-ci.yml', 'bitbucket-pipelines.yml', 'azure-pipelines.yml',
+        'phpstan.neon', 'phpstan.neon.dist', 'phpstan.dist.neon', 'rector.php', '.php-cs-fixer.php', '.php-cs-fixer.dist.php',
+        '.env', '.env.dev', '.env.test', '.env.prod', '.env.dist', '.env.example', 'config/packages/doctrine.yaml', 'netlify.toml', 'render.yaml', 'app.yaml', 'Procfile',
+    ];
+
+    /**
+     * Folders whose YAML and Docker files are read too.
+     *
+     * @var list<string>
+     */
+    private const FOLDERS = ['.github/workflows', '.upsun', '.platform', '.symfony', 'docker', '.docker', 'frankenphp', '.devcontainer', 'deploy', '.circleci', 'infra', 'k8s', 'helm'];
+
+    /**
+     * @param list<string>|null $kinds
+     *
+     * @return list<array{file: string, line: int, kind: string, value: string, text: string}>
+     */
+    public function scan(string $root, ?array $kinds = null): array
+    {
+        $kinds = $kinds === null ? self::KINDS : array_values(array_intersect(self::KINDS, $kinds));
+        $pins = [];
+
+        foreach ($this->files($root) as $relative) {
+            $path = $root.'/'.$relative;
+
+            if (!is_file($path) || filesize($path) > 512 * 1024) {
+                continue;
+            }
+
+            $lines = preg_split('/\R/', (string) file_get_contents($path)) ?: [];
+            $base = strtolower(basename($relative));
+
+            // DDEV names the engine on one line and its version on the next.
+            if ($relative === '.ddev/config.yaml') {
+                $lines = $this->joinDatabase($lines);
+            }
+
+            foreach ($lines as $index => $line) {
+                foreach ($this->match($base, $relative, $line) as [$kind, $value]) {
+                    if (!in_array($kind, $kinds, true)) {
+                        continue;
+                    }
+
+                    $pins[] = [
+                        'file' => $relative,
+                        'line' => $index + 1,
+                        'kind' => $kind,
+                        'value' => $value,
+                        'text' => $this->text($base, $line, $value),
+                    ];
+
+                    if (count($pins) >= self::LIMIT) {
+                        return $pins;
+                    }
+                }
+            }
+        }
+
+        return $pins;
+    }
+
+    /**
+     * The line as written; of a line of `.env`, which holds the password of
+     * the database, only the name and the version.
+     */
+    protected function text(string $base, string $line, string $value): string
+    {
+        if (str_starts_with($base, '.env')) {
+            return trim((string) strstr($line, '=', true)).'=…serverVersion='.$value.'…';
+        }
+
+        return mb_substr(trim($line), 0, 160);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function files(string $root): array
+    {
+        $files = [];
+
+        foreach (self::ROOT_FILES as $file) {
+            if (is_file($root.'/'.$file)) {
+                $files[] = $file;
+            }
+        }
+
+        foreach (glob($root.'/Dockerfile*') ?: [] as $path) {
+            $files[] = basename($path);
+        }
+
+        foreach (self::FOLDERS as $folder) {
+            if (!is_dir($root.'/'.$folder)) {
+                continue;
+            }
+
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($root.'/'.$folder, \FilesystemIterator::SKIP_DOTS)
+            );
+
+            $count = 0;
+
+            foreach ($iterator as $file) {
+                if (!$file instanceof \SplFileInfo || !$file->isFile() || ++$count > 200) {
+                    continue;
+                }
+
+                $name = strtolower($file->getFilename());
+
+                if (preg_match('/\.(ya?ml|toml|json|ini|cnf|conf)$/', $name) === 1 || str_starts_with($name, 'dockerfile') || str_ends_with($name, '.dockerfile')) {
+                    $files[] = ltrim(substr($file->getPathname(), strlen($root)), '/');
+                }
+            }
+        }
+
+        return array_values(array_unique($files));
+    }
+
+    /**
+     * The `database:` block of DDEV with its version told together with the
+     * engine, on the line of the version.
+     *
+     * @param list<string> $lines
+     *
+     * @return list<string>
+     */
+    protected function joinDatabase(array $lines): array
+    {
+        $engine = null;
+
+        foreach ($lines as $index => $line) {
+            if (preg_match('/^\s+type\s*:\s*[\'"]?(mysql|mariadb|postgres)\b/', $line, $m) === 1) {
+                $engine = $m[1];
+            } elseif ($engine !== null && preg_match('/^\s+version\s*:\s*[\'"]?(\d+(?:\.\d+)*)/', $line, $m) === 1) {
+                $lines[$index] = 'database: '.$engine.':'.$m[1];
+                $engine = null;
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The versions a local environment — Yerd, Lerd, DDEV, Lando, Valet — or
+     * a version manager is told to use.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    protected function localEnvironment(string $file, string $line): array
+    {
+        $found = [];
+
+        if (preg_match('/^php(?:_version)?\s*[:=]\s*[\'"]?(?:php@)?(\d+\.\d+)/', $line, $m) === 1) {
+            $found[] = ['php', $m[1]];
+        }
+
+        if (preg_match('/^node(?:js)?(?:_version)?\s*[:=]\s*[\'"]?v?(\d+(?:\.\d+){0,2})/', $line, $m) === 1) {
+            $found[] = ['node', $m[1]];
+        }
+
+        // `mysql = "8.4"` in the [services] of Yerd, `database: mysql:8.0` in
+        // Lando. Lerd names its services without one.
+        if (preg_match('/^(?:database\s*:\s*[\'"]?)?(mysql|mariadb|postgres(?:ql)?|redis)\s*[:=]\s*[\'"]?(\d+(?:\.\d+)*)/', $line, $m) === 1) {
+            $found = array_merge($found, $this->image($m[1].':'.$m[2]));
+        }
+
+        return $found;
+    }
+
+    /**
+     * What one line pins, if anything.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    protected function match(string $base, string $relative, string $line): array
+    {
+        $found = [];
+        $trimmed = trim($line);
+
+        if ($trimmed === '' || str_starts_with($trimmed, '#') || str_starts_with($trimmed, '//')) {
+            return [];
+        }
+
+        if ($base === 'composer.json') {
+            if (preg_match('/"php"\s*:\s*"([^"]+)"/', $line, $m) === 1) {
+                $found[] = ['php', $m[1]];
+            }
+
+            // `extra.symfony.require`: the one `require` that is a word, not a
+            // list. Flex holds every symfony/* package to it.
+            if (preg_match('/"require"\s*:\s*"([^"]+)"/', $line, $m) === 1) {
+                $found[] = ['symfony', $m[1]];
+            }
+
+            return $found;
+        }
+
+        if ($base === 'package.json') {
+            if (preg_match('/"node"\s*:\s*"([^"]+)"/', $line, $m) === 1) {
+                $found[] = ['node', $m[1]];
+            }
+
+            return $found;
+        }
+
+        if ($base === '.php-version') {
+            return preg_match('/^(\d+\.\d+(?:\.\d+)?)/', $trimmed, $m) === 1 ? [['php', $m[1]]] : [];
+        }
+
+        if ($base === '.nvmrc' || $base === '.node-version') {
+            return preg_match('/^v?(\d+(?:\.\d+){0,2}|lts\/[a-z*]+)/i', $trimmed, $m) === 1 ? [['node', $m[1]]] : [];
+        }
+
+        if ($base === '.tool-versions') {
+            if (preg_match('/^php\s+(\S+)/', $trimmed, $m) === 1) {
+                $found[] = ['php', $m[1]];
+            }
+
+            if (preg_match('/^(?:nodejs|node)\s+(\S+)/', $trimmed, $m) === 1) {
+                $found[] = ['node', $m[1]];
+            }
+
+            return $found;
+        }
+
+        if (in_array($base, ['phpstan.neon', 'phpstan.neon.dist', 'phpstan.dist.neon'], true)) {
+            return preg_match('/phpVersion\s*:\s*(\d{5}|\d+\.\d+)/', $line, $m) === 1 ? [['php', self::phpId($m[1])]] : [];
+        }
+
+        if ($base === 'rector.php') {
+            if (preg_match('/withPhpSets\(\s*php(\d)(\d+)\s*:/', $line, $m) === 1) {
+                $found[] = ['php', $m[1].'.'.$m[2]];
+            } elseif (preg_match('/(?:UP_TO_PHP_|PhpVersion::PHP_|PHP_)(\d)(\d+)\b/', $line, $m) === 1) {
+                $found[] = ['php', $m[1].'.'.$m[2]];
+            }
+
+            return $found;
+        }
+
+        // The rule sets of PHP-CS-Fixer: `@PHP8x4Migration`, `@PHP84Migration`.
+        if (in_array($base, ['.php-cs-fixer.php', '.php-cs-fixer.dist.php'], true)) {
+            return preg_match('/@PHP(\d)x?(\d+)Migration/', $line, $m) === 1 ? [['php', $m[1].'.'.$m[2]]] : [];
+        }
+
+        // Doctrine writes its SQL for the version it is told.
+        if (str_starts_with($base, '.env')) {
+            return preg_match('/^\w+\s*=\s*[\'"]?([a-z0-9_+]+):.*[?&]serverVersion=([\w.-]+)/i', $trimmed, $m) === 1 ? $this->serverVersion($m[2], strtolower($m[1])) : [];
+        }
+
+        if ($base === 'doctrine.yaml') {
+            return preg_match('/^server_version\s*:\s*[\'"]?(\d[\w.-]*|mariadb-[\w.-]+)/i', $trimmed, $m) === 1 ? $this->serverVersion($m[1]) : [];
+        }
+
+        // Bref: `runtime: php-84-fpm`, `${bref:layer.php-84}`.
+        if (in_array($base, ['serverless.yml', 'serverless.yaml'], true)) {
+            return preg_match('/\bphp-(\d)(\d)(?=\b|-)/', $line, $m) === 1 ? [['php', $m[1].'.'.$m[2]]] : [];
+        }
+
+        if (in_array($base, ['.symfony.cloud.yaml', '.platform.app.yaml'], true) || preg_match('#^\.(upsun|platform|symfony)/#', $relative) === 1) {
+            return $this->platform($line);
+        }
+
+        if ($base === 'herd.yml') {
+            return preg_match('/^\s*php\s*:\s*[\'"]?(\d+\.\d+)/', $line, $m) === 1 ? [['php', $m[1]]] : [];
+        }
+
+        if (in_array($relative, ['.yerd.toml', '.lerd.yaml', '.ddev/config.yaml', '.lando.yml', '.valetrc', 'mise.toml', '.mise.toml'], true)) {
+            return $this->localEnvironment($relative, $trimmed);
+        }
+
+        // Docker, compose, CI and platform files: images, setup actions, versions.
+        // `postgres:${POSTGRES_VERSION:-16}-alpine` starts 16 unless told otherwise.
+        $line = (string) preg_replace('/\$\{\w+:?-([^}]*)\}/', '$1', $line);
+
+        if (preg_match('/^\s*FROM\s+(?:--platform=\S+\s+)?([^\s]+)/i', $line, $m) === 1) {
+            $found = array_merge($found, $this->image($m[1]));
+        }
+
+        if (preg_match('/\bimage\s*:\s*[\'"]?([^\s\'"]+)/i', $line, $m) === 1) {
+            $found = array_merge($found, $this->image($m[1]));
+        }
+
+        // A CI matrix (`php: [8.2, 8.3, 8.4]`) pins every version it lists.
+        if (preg_match('/\bphp(?:-version)?\s*:\s*\[([^\]]*)\]/i', $line, $m) === 1) {
+            foreach (preg_split('/\s*,\s*/', trim($m[1])) ?: [] as $entry) {
+                if (preg_match('/^[\'"]?(\d+\.\d+)/', trim($entry), $n) === 1) {
+                    $found[] = ['php', $n[1]];
+                }
+            }
+        } elseif (preg_match('/\bphp-version\s*:\s*[\'"]?(\d+\.\d+)/i', $line, $m) === 1) {
+            $found[] = ['php', $m[1]];
+        }
+
+        if (preg_match('/\bnode-version\s*:\s*\[([^\]]*)\]/i', $line, $m) === 1) {
+            foreach (preg_split('/\s*,\s*/', trim($m[1])) ?: [] as $entry) {
+                if (preg_match('/^[\'"]?(\d+(?:\.\d+)*|lts\/\*)/i', trim($entry), $n) === 1) {
+                    $found[] = ['node', $n[1]];
+                }
+            }
+        } elseif (preg_match('/\bnode-version\s*:\s*[\'"]?(\d+(?:\.\d+)*|lts\/\*)/i', $line, $m) === 1) {
+            $found[] = ['node', $m[1]];
+        }
+
+        if (preg_match('/\b(?:PHP_VERSION|NIXPACKS_PHP_VERSION|CC_PHP_VERSION)\s*[=:]\s*[\'"]?(\d+\.\d+)/', $line, $m) === 1) {
+            $found[] = ['php', $m[1]];
+        }
+
+        if (preg_match('/\bNODE_VERSION\s*[=:]\s*[\'"]?(\d+(?:\.\d+)*)/', $line, $m) === 1) {
+            $found[] = ['node', $m[1]];
+        }
+
+        // What Flex reads instead of `extra.symfony.require`, in a CI job.
+        if (preg_match('/\bSYMFONY_REQUIRE\s*[=:]\s*[\'"]?([\^~]?\d+(?:\.\d+)?(?:\.\*)?)/', $line, $m) === 1) {
+            $found[] = ['symfony', $m[1]];
+        }
+
+        return $this->unique($found);
+    }
+
+    /**
+     * The files of Upsun and Platform.sh — Symfony Cloud before them: an
+     * application has the `type` `php:8.4` or, in a composable image, a
+     * `stack` with `php@8.4`; a service has a `type` too.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    protected function platform(string $line): array
+    {
+        $found = [];
+
+        if (preg_match('/^\s*(?:-\s*)?type\s*:\s*[\'"]?([a-z-]+):(\d+(?:\.\d+)*)/', $line, $m) === 1) {
+            $kind = match ($m[1]) {
+                'php' => 'php',
+                'nodejs' => 'node',
+                // Their `mysql` is a MariaDB; the MySQL of Oracle has its own name.
+                'mysql', 'mariadb', 'mariadb-replica' => 'mariadb',
+                'oracle-mysql' => 'mysql',
+                'postgresql', 'postgresql-replica' => 'pgsql',
+                default => null,
+            };
+
+            if ($kind !== null) {
+                $found[] = [$kind, $kind === 'pgsql' ? $this->postgresTag($m[2]) : $m[2]];
+            }
+        }
+
+        if (preg_match_all('/\b(php|nodejs)@(\d+(?:\.\d+)*)/', $line, $matches, PREG_SET_ORDER) > 0) {
+            foreach ($matches as $m) {
+                $found[] = [$m[1] === 'php' ? 'php' : 'node', $m[2]];
+            }
+        }
+
+        return $this->unique($found);
+    }
+
+    /**
+     * The database Doctrine is told it speaks to. MariaDB says its name in
+     * the version; without the scheme of an address, PostgreSQL is known by
+     * its numbers.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    protected function serverVersion(string $version, string $scheme = ''): array
+    {
+        if (preg_match('/(\d+(?:\.\d+){0,2})/', $version, $m) !== 1) {
+            return [];
+        }
+
+        return match (true) {
+            stripos($version, 'mariadb') !== false => [['mariadb', $m[1]]],
+            str_contains($scheme, 'mysql') => [['mysql', $m[1]]],
+            str_contains($scheme, 'pgsql'), str_starts_with($scheme, 'postgres') => [['pgsql', $this->postgresTag($m[1])]],
+            $scheme !== '' => [],
+            (int) $m[1] >= 10 => [['pgsql', $this->postgresTag($m[1])]],
+            default => [['mysql', $m[1]]],
+        };
+    }
+
+    /**
+     * What a container image pins.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    protected function image(string $image): array
+    {
+        $image = strtolower(trim($image, '\'"'));
+
+        if (!str_contains($image, ':')) {
+            return [];
+        }
+
+        [$name, $tag] = explode(':', $image, 2);
+        $name = (string) preg_replace('#^(?:docker\.io/|library/)#', '', $name);
+        $short = basename($name);
+
+        // `1-php8.4-alpine`: FrankenPHP first, then the PHP inside.
+        if ($short === 'frankenphp') {
+            return preg_match('/php(\d+\.\d+)/', $tag, $m) === 1 ? [['php', $m[1]]] : [];
+        }
+
+        // `pgvector/pgvector:pg16`
+        if ($name === 'pgvector/pgvector') {
+            return preg_match('/^(?:\d[\d.]*-)?pg(\d+)/', $tag, $m) === 1 ? [['pgsql', $m[1]]] : [];
+        }
+
+        if (preg_match('/^(\d+(?:\.\d+){0,2})/', $tag, $m) !== 1) {
+            return [];
+        }
+
+        $version = $m[1];
+
+        return match (true) {
+            in_array($short, ['php', 'php-fpm', 'php-cli', 'php-apache', 'php-nginx'], true),
+            str_starts_with($name, 'serversideup/php'),
+            str_starts_with($name, 'bitnami/php'),
+            str_starts_with($name, 'webdevops/php') => [['php', $version]],
+            str_starts_with($short, 'node') => [['node', $version]],
+            $short === 'mysql' || $short === 'mysql-server' || $name === 'bitnami/mysql' || $name === 'percona/percona-server' => [['mysql', $version]],
+            $short === 'mariadb' || $name === 'bitnami/mariadb' => [['mariadb', $version]],
+            in_array($short, ['postgres', 'postgresql'], true), str_starts_with($name, 'postgis/'), $name === 'bitnami/postgresql' => [['pgsql', $this->postgresTag($tag)]],
+            default => [],
+        };
+    }
+
+    protected function postgresTag(string $tag): string
+    {
+        // `16-3.4` (postgis): the major comes first.
+        return preg_match('/(\d+)/', $tag, $m) === 1 ? $m[1] : $tag;
+    }
+
+    protected static function phpId(string $value): string
+    {
+        if (preg_match('/^(\d)(\d{2})\d{2}$/', $value, $m) === 1) {
+            return $m[1].'.'.(int) $m[2];
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string}> $found
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    protected function unique(array $found): array
+    {
+        $seen = [];
+
+        foreach ($found as $pin) {
+            $seen[$pin[0].'|'.$pin[1]] = $pin;
+        }
+
+        return array_values($seen);
+    }
+
+    /**
+     * The pins of one kind that disagree with a version: a PHP 8.2 image
+     * left behind by an upgrade to 8.4.
+     *
+     * @param list<array{file: string, line: int, kind: string, value: string, text: string}> $pins
+     *
+     * @return list<array{file: string, line: int, kind: string, value: string, text: string}>
+     */
+    public static function behind(array $pins, string $kind, string $version): array
+    {
+        // null when the value is not a version; true when it disagrees with the target.
+        $disagrees = static function (array $pin) use ($version): ?bool {
+            if (preg_match('/(\d+)(?:\.(\d+))?/', $pin['value'], $m) !== 1 || preg_match('/(\d+)(?:\.(\d+))?/', $version, $t) !== 1) {
+                return null;
+            }
+
+            // Compare at the precision the pin is written with: `node:20` is a major.
+            $precise = isset($m[2]) && isset($t[2]);
+            $pinned = $m[1].($precise ? '.'.$m[2] : '');
+            $target = $t[1].($precise ? '.'.$t[2] : '');
+
+            // A constraint like `^8.2` in composer.json is a floor, not a pin.
+            if (str_contains($pin['value'], '^') || str_contains($pin['value'], '>') || str_contains($pin['value'], '|')) {
+                return version_compare($pinned, $target, '>');
+            }
+
+            return version_compare($pinned, $target, '!=');
+        };
+
+        // A line that lists several versions (a CI matrix) is not behind
+        // when the target is one of them.
+        $agreeing = [];
+
+        foreach ($pins as $pin) {
+            if ($pin['kind'] === $kind && $disagrees($pin) === false) {
+                $agreeing[$pin['file'].':'.$pin['line']] = true;
+            }
+        }
+
+        return array_values(array_filter($pins, static function (array $pin) use ($kind, $agreeing, $disagrees): bool {
+            return $pin['kind'] === $kind
+                && !isset($agreeing[$pin['file'].':'.$pin['line']])
+                && $disagrees($pin) === true;
+        }));
+    }
+}

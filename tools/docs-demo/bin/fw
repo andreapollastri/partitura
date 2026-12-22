@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# A console command of Fernway on the clock of the story: fw <target-dir> partitura:spec-list ...
+# DEMO_NOW is that clock; DEMO_KIT=1 adds the kit's own commands and services (php/DemoKernel.php).
+set -euo pipefail
+TARGET="$(cd "${1:?usage: fw <target-dir> <command...>}" && pwd -P)"; shift
+cd "$TARGET/fernway"
+# No debug: the container is not rebuilt at every switch of branch.
+export APP_DEBUG="${APP_DEBUG:-0}"
+exec php -d memory_limit=1G -d auto_prepend_file="$TARGET/work/prepend.php" bin/console "$@"

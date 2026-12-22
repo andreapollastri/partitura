@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../schema.json
+mailer:
+    dsn: '%env(MAILER_DSN)%'
+    envelope:
+        sender: bookings@fernway.example
+    headers:
+        From: 'Fernway <bookings@fernway.example>'
+
+when@test:
+    mailer:
+        dsn: 'null://null'

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Sign-up in a card (signup-03). Fields are drawn.">
+<title>Register - Ledgerly</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body class="ux-mockup">
+<!-- Sign-up: the signup-03 block, Card on bg-muted. RegistrationFormType, UniqueEntity on the e-mail, symfonycasts/verify-email-bundle. A picture of the screen: no form, fields drawn with .mock-field. -->
+<a class="visually-hidden ux-skip" href="#main">Skip to content</a>
+<main class="ux-auth ux-auth--card" id="main">
+<!-- A picture of the registration screen: no form element, no input for credentials. -->
+<div class="ux-auth__box">
+<a class="ux-auth__brand ux-auth__brand--row" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 23.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V33a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zm10.5-8a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V33a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2zM26 7a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z"/></svg><span class="visually-hidden">Ledgerly</span></a>
+<section class="ux-card ux-auth__card" aria-labelledby="reg-title">
+<div class="ux-card__header"><h1 class="ux-card__title" id="reg-title">Create an account</h1><p class="ux-card__desc">Enter your details below to create your account</p></div>
+<div class="ux-card__content">
+<div class="ux-auth__form">
+<div class="ux-field"><span class="mock-label">Name</span><div class="mock-field" role="img" aria-label="Name field, filled in">Daniel Mwangi</div></div>
+<div class="ux-field"><span class="mock-label">Email address</span><div class="mock-field mock-field--error" role="img" aria-label="Email field, filled in, invalid">daniel@mwangi.dev</div><p class="ux-error">There is already an account with this email.</p></div>
+<div class="ux-field"><span class="mock-label">Password</span><div class="ux-password"><div class="mock-field mock-field--secret" role="img" aria-label="Password field, filled in">••••••••••••••</div><span class="ux-password__toggle" aria-hidden="true"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span></div></div>
+<div class="ux-field"><span class="mock-label">Confirm password</span><div class="ux-password"><div class="mock-field mock-field--empty" role="img" aria-label="Confirm password field, empty">Confirm password</div><span class="ux-password__toggle" aria-hidden="true"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span></div></div>
+<a class="ux-btn ux-btn--block" href="dashboard.html" role="button">Create account</a>
+<p class="ux-auth__footer">Already have an account? <a class="ux-text-link" href="login.html">Log in</a></p>
+</div>
+</div>
+</section>
+<p class="ux-auth__legal">By creating an account you agree to the <a class="ux-text-link" href="#">Terms of Service</a> and <a class="ux-text-link" href="#">Privacy Policy</a>. Ledgerly never sells your financial data.</p>
+</div>
+</main>
+</body>
+</html>

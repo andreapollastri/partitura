@@ -1,0 +1,306 @@
+<?php
+    $journal = $decisions ?? ['entry_count' => 0, 'groups' => null, 'entries' => []];
+    $grouped = is_array($journal['groups'] ?? null) && ($journal['groups'] ?? []) !== [];
+    $flatEntries = $journal['entries'] ?? [];
+    $embedded = ! empty($embedded);
+    $hideSpecBadge = $embedded || ! empty($hide_spec_badge);
+?>
+
+<section class="<?= $this->classes(['decisions-panel', 'card' => ! $embedded]) ?>" id="decision-journal-entries">
+    <header class="decisions-header">
+        <div>
+            <?php if ($embedded): ?>
+                <h3>Decision journal (<?= $this->e($journal['entry_count'] ?? 0) ?>)</h3>
+            <?php else: ?>
+                <h2>Decision journal</h2>
+            <?php endif ?>
+            <p class="decisions-sub">
+                Append-only chronology from <code><?= $this->e($journal['path_short'] ?? 'decisions.yaml') ?></code>
+                <?php if (($journal['regression_count'] ?? 0) > 0): ?>
+                    · <span class="decisions-regression-hint"><?= $this->e($journal['regression_count']) ?> topic(s) changed over time</span>
+                <?php endif ?>
+            </p>
+        </div>
+        <?php if (! $embedded && ($journal['entry_count'] ?? 0) > 0): ?>
+            <span class="decisions-count"><?= $this->e($journal['entry_count']) ?> decision(s)</span>
+        <?php endif ?>
+    </header>
+
+    <?php if (($journal['entry_count'] ?? 0) === 0): ?>
+        <p class="empty decisions-empty">
+            No decisions recorded yet. Explicit choices are logged via
+            <code>php bin/console partitura:decision-log</code> during inception and other phases.
+        </p>
+    <?php elseif ($grouped): ?>
+        <div class="decisions-groups">
+            <?php foreach ($journal['groups'] as $group): ?>
+                <section class="decisions-group">
+                    <h3 class="decisions-group-title">
+                        <?php if (! empty($group['spec_code'])): ?>
+                            <a href="<?= $this->e($this->url('partitura.dashboard.spec', $group['spec_code'])) ?>"><?= $this->e($group['label']) ?></a>
+                        <?php else: ?>
+                            <?= $this->e($group['label']) ?>
+                        <?php endif ?>
+                        <span class="decisions-group-count"><?= $this->e(count($group['entries'] ?? [])) ?></span>
+                    </h3>
+                    <?= $this->include('dashboard/partials/decisions-timeline', [
+                        'entries' => $group['entries'] ?? [],
+                        'hide_spec_badge' => $hideSpecBadge,
+                    ], get_defined_vars()) ?>
+                </section>
+            <?php endforeach ?>
+        </div>
+    <?php else: ?>
+        <?= $this->include('dashboard/partials/decisions-timeline', [
+            'entries' => $flatEntries,
+            'hide_spec_badge' => $hideSpecBadge,
+        ], get_defined_vars()) ?>
+    <?php endif ?>
+</section>
+
+<?php if ($this->once('decisions')): ?>
+    <?php $this->push('styles') ?>
+    <style>
+        .decisions-panel {
+            margin-top: 22px;
+            padding: 20px 18px 22px;
+        }
+
+        @media (min-width: 640px) {
+            .decisions-panel { padding: 24px 26px 26px; }
+        }
+
+        .decisions-panel:not(.card) {
+            margin-top: 0;
+            padding: 0;
+        }
+
+        .decisions-panel:not(.card) .decisions-header h3 {
+            margin: 0 0 6px;
+            color: var(--muted-foreground);
+            font-size: 0.75rem;
+            font-weight: 650;
+        }
+
+        .decisions-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .decisions-header h2 {
+            margin: 0 0 4px;
+            font-size: 1.1rem;
+        }
+
+        .decisions-sub {
+            margin: 0;
+            color: var(--muted-foreground);
+            font-size: 0.85rem;
+        }
+
+        .decisions-count {
+            padding: 4px 11px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--muted);
+            color: var(--muted-foreground);
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .decisions-regression-hint {
+            color: var(--warn);
+            font-weight: 600;
+        }
+
+        .decisions-empty {
+            padding: 4px 0 0;
+            text-align: left;
+        }
+
+        .decisions-empty p, p.decisions-empty { max-width: none; margin: 0; }
+
+        .decisions-groups {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .decisions-group-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 0 0 10px;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .decisions-group-title a {
+            color: var(--foreground);
+            text-decoration: none;
+        }
+
+        .decisions-group-title a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .decisions-group-count {
+            padding: 1px 8px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--muted-foreground);
+            font-size: 0.72rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .decisions-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .decision-entry {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--muted);
+            overflow: hidden;
+            transition: border-color 0.14s ease;
+        }
+
+        .decision-entry--superseded { opacity: 0.7; }
+        .decision-entry--superseded .decision-entry-value { text-decoration: line-through; }
+
+        .decision-entry[open] {
+            border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+            background: var(--card);
+        }
+
+        .decision-entry-summary {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px 12px;
+            padding: 12px 14px;
+            cursor: pointer;
+            list-style: none;
+            flex-wrap: wrap;
+            user-select: none;
+        }
+
+        .decision-entry-summary::-webkit-details-marker,
+        .decision-entry-summary::marker {
+            display: none;
+            content: '';
+        }
+
+        .decision-entry-title {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            min-width: 0;
+            flex: 1 1 220px;
+        }
+
+        .decision-entry-chevron {
+            flex-shrink: 0;
+            width: 17px;
+            height: 17px;
+            margin-top: 2px;
+            color: var(--muted-foreground);
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+
+        .decision-entry[open] .decision-entry-chevron {
+            transform: rotate(90deg);
+            color: var(--primary);
+        }
+
+        .decision-entry-headline { min-width: 0; }
+        .decision-entry-headline strong { font-size: 0.9rem; font-weight: 600; }
+
+        .decision-entry-value {
+            margin-top: 2px;
+            color: var(--foreground);
+            font-size: 0.86rem;
+            overflow-wrap: anywhere;
+        }
+
+        .decision-entry-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .decision-badge {
+            padding: 2px 9px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--muted-foreground);
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .decision-badge--spec {
+            border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+            background: var(--secondary);
+            color: var(--accent-foreground);
+        }
+
+        .decision-badge--superseded,
+        .decision-badge--changed {
+            border-color: color-mix(in srgb, var(--warn-fill) 50%, var(--border));
+            background: color-mix(in srgb, var(--warn-fill) 14%, transparent);
+            color: var(--warn);
+        }
+
+        .decision-entry-panel {
+            padding: 0 16px 14px;
+            border-top: 1px solid var(--border);
+            font-size: 0.87rem;
+        }
+
+        .decision-entry:not([open]) .decision-entry-panel { display: none; }
+
+        .decision-detail-grid {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+            padding-top: 12px;
+        }
+
+        .decision-detail-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2px;
+        }
+
+        @media (min-width: 560px) {
+            .decision-detail-row { grid-template-columns: 116px minmax(0, 1fr); gap: 12px; }
+        }
+
+        .decision-detail-label {
+            padding-top: 2px;
+            color: var(--muted-foreground);
+            font-size: 0.75rem;
+            font-weight: 650;
+        }
+
+        .decision-detail-value {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+    </style>
+    <?php $this->endPush() ?>
+<?php endif ?>

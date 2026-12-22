@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Settings layout: Profile page with a delete-account box and a toast.">
+<title>Profile settings - Ledgerly</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body class="ux-mockup">
+<!-- Shell: .ux-shell--inset = the sidebar-08 block: <twig:Sidebar:Provider>, <twig:AppSidebar /> (variant="inset"), <twig:Sidebar:Inset>; .ux-inset__header = Sidebar:Trigger + Separator + Breadcrumb. Page: three plain pages with a common Twig layout; toast = <twig:Sonner> filled from the flash messages. -->
+<a class="visually-hidden ux-skip" href="#main">Skip to content</a>
+<div class="ux-shell ux-shell--inset">
+<aside class="ux-sidebar" aria-label="Sidebar">
+<div class="ux-sidebar__inner">
+<div class="ux-sidebar__header">
+<a class="ux-sidebar__brand" href="dashboard.html"><span class="ux-logo-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 23.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V33a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zm10.5-8a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V33a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2zM26 7a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z"/></svg></span><span class="ux-sidebar__brand-name">Ledgerly</span></a>
+</div>
+<nav class="ux-sidebar__content" aria-label="Main">
+<div class="ux-sidebar__group">
+<div class="ux-sidebar__group-label">Platform</div>
+<ul class="ux-sidebar__menu"><li><a class="ux-sidebar__item" href="dashboard.html"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Dashboard</span></a></li><li><a class="ux-sidebar__item" href="header-layout.html"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg><span>Accounts</span></a></li><li><a class="ux-sidebar__item" href="resource-list.html"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><span>Transactions</span></a></li><li><a class="ux-sidebar__item" href="empty-state.html"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/></svg><span>Budgets</span></a></li><li><a class="ux-sidebar__item" href="dashboard.html"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg><span>Reports</span></a></li></ul>
+</div>
+</nav>
+<div class="ux-sidebar__footer">
+<div class="ux-sidebar__group ux-sidebar__group--footer">
+<ul class="ux-sidebar__menu">
+<li><a class="ux-sidebar__item ux-sidebar__item--muted" href="#"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></svg><span>Help center</span></a></li>
+<li><a class="ux-sidebar__item ux-sidebar__item--muted" href="#"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span>What's new</span></a></li>
+</ul>
+</div>
+<button class="ux-sidebar__user" type="button" aria-haspopup="menu" aria-expanded="false">
+<span class="ux-avatar">MO</span><span class="ux-sidebar__user-meta"><span class="ux-sidebar__user-name">Maya Okafor</span><span class="ux-sidebar__user-email">maya@okafor.family</span></span><svg class="ux-icon ux-icon--chevrons" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+</button>
+</div>
+</div>
+</aside>
+<main class="ux-inset" id="main">
+<header class="ux-inset__header">
+<button class="ux-sidebar-trigger" type="button" aria-label="Toggle sidebar"><svg class="ux-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+<nav class="ux-breadcrumb" aria-label="Breadcrumb"><ol><li><span aria-current="page">Profile settings</span></li></ol></nav>
+</header>
+<div class="ux-content ux-content--settings">
+<header class="ux-heading"><h1 class="ux-heading__title">Settings</h1><p class="ux-heading__desc">Manage your profile and account settings</p></header>
+<div class="ux-settings">
+<aside class="ux-settings__aside"><nav class="ux-settings__nav" aria-label="Settings"><a class="ux-btn ux-btn--ghost ux-btn--sm is-active" href="settings.html" aria-current="page">Profile</a><a class="ux-btn ux-btn--ghost ux-btn--sm" href="settings-security.html">Security</a><a class="ux-btn ux-btn--ghost ux-btn--sm" href="settings-appearance.html">Appearance</a></nav></aside>
+<hr class="ux-separator ux-settings__sep">
+<div class="ux-settings__content"><section class="ux-settings__stack">
+<h1 class="visually-hidden">Profile settings</h1>
+<div class="ux-stack ux-stack--loose">
+<header class="ux-heading ux-heading--small"><h2 class="ux-heading__title">Profile</h2><p class="ux-heading__desc">Update your name and email address</p></header>
+<div class="ux-form">
+<div class="ux-field"><label class="ux-label" for="name">Name</label><input class="ux-input" id="name" value="Maya Okafor" autocomplete="name"></div>
+<div class="ux-field"><label class="ux-label" for="email">Email address</label><input class="ux-input" id="email" type="email" value="maya@okafor.family" autocomplete="username">
+<p class="ux-helper ux-helper--tight">Your email address is unverified. <a class="ux-text-link" href="#">Click here to re-send the verification email.</a></p>
+<p class="ux-status">A new verification link has been sent to your email address.</p></div>
+<div class="ux-actions"><button class="ux-btn" type="button">Save</button></div>
+</div>
+</div>
+<div class="ux-stack ux-stack--loose">
+<header class="ux-heading ux-heading--small"><h2 class="ux-heading__title">Delete account</h2><p class="ux-heading__desc">Delete your account and all of its resources</p></header>
+<div class="ux-danger-box">
+<div class="ux-danger-box__text"><strong>Warning</strong><p>Please proceed with caution, this cannot be undone.</p></div>
+<button class="ux-btn ux-btn--destructive" type="button">Delete account</button>
+</div>
+</div>
+</section></div>
+</div>
+</div>
+</main>
+</div>
+<div class="ux-toast-stack" role="status" aria-live="polite">
+<div class="ux-toast ux-toast--success"><svg class="ux-icon ux-toast__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg><div class="ux-toast__body"><p class="ux-toast__title">Profile updated.</p></div></div>
+</div>
+</body>
+</html>

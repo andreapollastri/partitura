@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../schema.json
+# A message says its own transport: #[AsMessage('async')] on its class.
+messenger:
+    failure_transport: failed
+
+    transports:
+        async: '%env(MESSENGER_TRANSPORT_DSN)%'
+        # Its own queue: a freed spot must not wait behind the reminders.
+        waitlist: 'doctrine://default?queue_name=waitlist&auto_setup=0'
+        failed: 'doctrine://default?queue_name=failed&auto_setup=0'
+        sync: 'sync://'
+
+when@test:
+    messenger:
+        transports:
+            async: 'in-memory://'
+            waitlist: 'in-memory://'

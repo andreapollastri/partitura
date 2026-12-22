@@ -1,0 +1,40 @@
+monolog:
+    channels: [deprecation]
+
+when@dev:
+    monolog:
+        handlers:
+            # What the app says, and only the trouble of the framework: a log one can read.
+            app:
+                type: stream
+                path: '%kernel.logs_dir%/%kernel.environment%.log'
+                level: info
+                channels: [app]
+            framework:
+                type: stream
+                path: '%kernel.logs_dir%/%kernel.environment%.log'
+                level: warning
+                channels: ['!app', '!deprecation', '!event']
+
+when@test:
+    monolog:
+        handlers:
+            main: { type: 'null' }
+
+when@staging: &server
+    monolog:
+        handlers:
+            main:
+                type: fingers_crossed
+                action_level: error
+                handler: nested
+                excluded_http_codes: [404, 405]
+                channels: ['!deprecation']
+                buffer_size: 50
+            nested:
+                type: stream
+                path: php://stderr
+                level: debug
+                formatter: monolog.formatter.json
+
+when@prod: *server

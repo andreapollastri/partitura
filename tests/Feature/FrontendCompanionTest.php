@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+use Partitura\Service\ConfigService;
+use Partitura\Service\FrontendService;
+use Partitura\Tests\Support\Console;
+
+it('persists the frontend repo path via frontend-set', function (): void {
+    $config = service(ConfigService::class);
+    $config->writeProjectConfig();
+    $config->ensureDirectories();
+
+    $feRoot = sys_get_temp_dir().'/partitura-fe-'.uniqid();
+    mkdir($feRoot, 0755, true);
+    file_put_contents($feRoot.'/package.json', json_encode([
+        'name' => 'acme-web',
+        'dependencies' => ['react' => '^19.0.0'],
+    ]));
+
+    expect(Console::call('partitura:frontend-set', [
+        '--path' => $feRoot,
+        '--stack' => 'React',
+    ]))->toBe(0);
+
+    $envelope = json_decode(Console::output(), true);
+
+    expect($envelope['kind'] ?? null)->toBe('frontend-set')
+        ->and($envelope['data']['frontend']['repo_path'] ?? null)->toBe($feRoot)
+        ->and($envelope['data']['frontend']['stack'] ?? null)->toBe('React')
+        ->and($envelope['data']['frontend']['configured'] ?? null)->toBeTrue();
+});
+
+it('rejects an invalid frontend repo path', function (): void {
+    $config = service(ConfigService::class);
+    $config->writeProjectConfig();
+
+    expect(Console::call('partitura:frontend-set', [
+        '--path' => '/path/that/does/not/exist-'.uniqid(),
+    ]))->toBe(2);
+});
+
+it('scans a frontend repository and detects react', function (): void {
+    $config = service(ConfigService::class);
+    $config->writeProjectConfig();
+
+    $feRoot = sys_get_temp_dir().'/partitura-fe-scan-'.uniqid();
+    mkdir($feRoot.'/src', 0755, true);
+    file_put_contents($feRoot.'/package.json', json_encode([
+        'name' => 'scan-app',
+        'dependencies' => ['react' => '^19.0.0', 'vite' => '^6.0.0'],
+    ]));
+    file_put_contents($feRoot.'/vite.config.ts', "export default {}\n");
+    file_put_contents($feRoot.'/src/main.tsx', "console.log('ok');\n");
+
+    expect(Console::call('partitura:frontend-scan', ['--path' => $feRoot]))->toBe(0);
+
+    $envelope = json_decode(Console::output(), true);
+
+    expect($envelope['kind'] ?? null)->toBe('frontend-scan')
+        ->and($envelope['data']['ok'] ?? null)->toBeTrue()
+        ->and($envelope['data']['stack']['detected'] ?? null)->toBe('React')
+        ->and($envelope['data']['tooling']['vite'] ?? null)->toBeTrue()
+        ->and($envelope['data']['structure']['src'] ?? null)->toBeTrue();
+});
+
+it('exposes frontend config on config-show', function (): void {
+    $config = service(ConfigService::class);
+    $config->writeProjectConfig();
+
+    $feRoot = sys_get_temp_dir().'/partitura-fe-cfg-'.uniqid();
+    mkdir($feRoot, 0755, true);
+    $config->updateFrontend(['repo_path' => $feRoot, 'stack' => 'Vue']);
+
+    expect(Console::call('partitura:config-show'))->toBe(0);
+
+    $envelope = json_decode(Console::output(), true);
+
+    expect($envelope['data']['frontend']['repo_path'] ?? null)->toBe($feRoot)
+        ->and($envelope['data']['frontend']['stack'] ?? null)->toBe('Vue')
+        ->and($envelope['data']['frontend']['configured'] ?? null)->toBeTrue();
+});
+
+it('validates frontend path via FrontendService', function (): void {
+    $service = service(FrontendService::class);
+
+    $result = $service->validatePath('/definitely/missing/'.uniqid());
+
+    expect($result['valid'])->toBeFalse()
+        ->and($result['errors'])->not->toBeEmpty();
+});

@@ -1,0 +1,14 @@
+parameters:
+    level: 6
+    paths:
+        - src
+        - config
+    treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        # What only some of the supported versions of Symfony have is asked for before it is used.
+        -
+            identifier: function.alreadyNarrowedType
+            paths:
+                - src/Http/Client/PendingRequest.php
+                - src/Service/SymfonyViewerService.php
+            reportUnmatched: false

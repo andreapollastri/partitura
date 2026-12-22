@@ -1,0 +1,749 @@
+# Partitura — Optional Integrations
+
+All integrations below are **opt-in** and **OFF by default**. Toggle them with `/mate-partitura-settings` or:
+
+```bash
+php bin/console partitura:settings-set --github=YES
+php bin/console partitura:settings-set --gitlab=YES
+php bin/console partitura:settings-set --bitbucket=YES
+php bin/console partitura:settings-set --azure=YES
+php bin/console partitura:settings-set --notifications=YES --notify-slack=YES --notify-discord=NO --notify-telegram=NO
+```
+
+**Never put secrets in `.partitura/config.yaml`.** Use `.env.local` (or the host secret store), never the committed `.env`.
+
+Remote forge toggles (`github` / `gitlab` / `bitbucket` / `azure`) are **orthogonal** to `settings.git_mode`. Enable the forge that matches your `origin` host. You can leave unused forges OFF.
+
+---
+
+## The Symfony project around it
+
+| Area | Works with |
+| --- | --- |
+| **Agent tooling** | [Symfony AI Mate](https://github.com/symfony/ai-mate) installs the skills (`mate discover`); container, profiler, and log tools (`mate tools:list`) |
+| **MCP** | Partitura's server: `partitura:mcp` (stdio), `/partitura/mcp` (HTTP); others: `partitura:mcp-list` |
+| **Admin, API, UI, queues** | EasyAdmin, Sonata, API Platform, Symfony UX, Messenger monitor: page **About** |
+| **Local environments** | Symfony CLI, Yerd, Lerd, DDEV, Lando, Symfony Docker, Herd, Valet: commands run inside |
+
+---
+
+## GitHub (`settings.github`)
+
+Uses the [GitHub CLI](https://cli.github.com/) (`gh`).
+
+### Setup
+
+1. Install `gh` from https://cli.github.com/
+2. Authenticate: `gh auth login` (or export `GH_TOKEN`)
+3. Ensure `origin` points at a `github.com` repository
+4. Enable: `php bin/console partitura:settings-set --github=YES`
+5. Probe: `php bin/console partitura:github-status`
+
+### When ON
+
+- Skills may call `gh pr create` / `gh pr view` / update after push (still respecting `git_mode`)
+- Always surface the PR URL in chat
+- Emit `pr_opened` / `pr_updated` via `partitura:notify` when notifications are enabled
+
+---
+
+## GitLab (`settings.gitlab`)
+
+Uses the [GitLab CLI](https://gitlab.com/gitlab-org/cli) (`glab`). Works with gitlab.com and self-hosted GitLab when `glab` is configured for that host.
+
+### Setup
+
+1. Install `glab`: https://gitlab.com/gitlab-org/cli
+2. Authenticate: `glab auth login` (or export `GITLAB_TOKEN` / `GLAB_TOKEN`)
+3. Ensure `origin` points at a GitLab repository
+4. Enable: `php bin/console partitura:settings-set --gitlab=YES`
+5. Probe: `php bin/console partitura:gitlab-status`
+
+### When ON
+
+- Skills may call `glab mr create` / `glab mr view` / update after push (still respecting `git_mode`)
+- Always surface the **merge request** URL in chat
+- Emit `pr_opened` / `pr_updated` via `partitura:notify` when notifications are enabled (same event names; body may say MR)
+
+---
+
+## Bitbucket Cloud (`settings.bitbucket`)
+
+Uses the [Bitbucket Cloud REST API](https://developer.atlassian.com/cloud/bitbucket/rest/) with an access token or app password (no required first-party CLI).
+
+### Setup
+
+1. Create a [Bitbucket app password](https://support.atlassian.com/bitbucket-cloud/docs/app-passwords/) (scopes: `repository`, `pullrequest` write) **or** a repository/workspace access token
+2. Add to `.env.local` (either form):
+
+```
+# Preferred
+BITBUCKET_ACCESS_TOKEN=...
+
+# Or username + app password
+BITBUCKET_USERNAME=your-bitbucket-username
+BITBUCKET_APP_PASSWORD=...
+```
+
+(`PARTITURA_BITBUCKET_*` aliases are also accepted.)
+
+3. Ensure `origin` points at a `bitbucket.org` repository (`workspace/repo`)
+4. Enable: `php bin/console partitura:settings-set --bitbucket=YES`
+5. Probe: `php bin/console partitura:bitbucket-status`
+
+### When ON
+
+- Skills create/update pull requests via the Bitbucket Cloud API after push (still respecting `git_mode`), for example:
+
+```bash
+# Access token
+curl -sS -X POST \
+  -H "Authorization: Bearer $BITBUCKET_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  "https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pullrequests" \
+  -d '{"title":"US-001 TASK-01","source":{"branch":{"name":"feature/US-001-…"}},"destination":{"branch":{"name":"develop"}}}'
+
+# Or app password
+curl -sS -u "$BITBUCKET_USERNAME:$BITBUCKET_APP_PASSWORD" -X POST \
+  -H "Content-Type: application/json" \
+  "https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/pullrequests" \
+  -d '…'
+```
+
+- Always surface the PR URL from the API response (`links.html.href`)
+- Emit `pr_opened` / `pr_updated` via `partitura:notify` when notifications are enabled
+
+---
+
+## Azure DevOps (`settings.azure`)
+
+Uses the [Azure CLI](https://learn.microsoft.com/cli/azure/) (`az`) with the [`azure-devops` extension](https://learn.microsoft.com/azure/devops/cli/) for Azure Repos pull requests. A personal access token (PAT) is also accepted for the [Azure DevOps REST API](https://learn.microsoft.com/rest/api/azure/devops/git/pull-requests) when `az` is not available.
+
+### Setup
+
+1. Install the Azure CLI: https://learn.microsoft.com/cli/azure/install-azure-cli
+2. Add the DevOps extension: `az extension add --name azure-devops`
+3. Authenticate: `az login` **or** create a [PAT](https://learn.microsoft.com/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate) (scope: `Code (read & write)`) and add it to `.env.local`:
+
+```
+# Preferred
+AZURE_DEVOPS_EXT_PAT=...
+
+# Also accepted
+AZURE_DEVOPS_PAT=...
+PARTITURA_AZURE_DEVOPS_PAT=...
+```
+
+4. Ensure `origin` points at an Azure DevOps repository — `https://dev.azure.com/{org}/{project}/_git/{repo}`, `git@ssh.dev.azure.com:v3/{org}/{project}/{repo}`, or the legacy `https://{org}.visualstudio.com/{project}/_git/{repo}`
+5. Enable: `php bin/console partitura:settings-set --azure=YES`
+6. Probe: `php bin/console partitura:azure-status`
+
+### When ON
+
+- Skills open/update pull requests after push (still respecting `git_mode`), for example:
+
+```bash
+# az CLI (azure-devops extension)
+az repos pr create \
+  --organization "https://dev.azure.com/{org}" \
+  --project "{project}" --repository "{repo}" \
+  --source-branch "feature/US-001-…" --target-branch "develop" \
+  --title "US-001 TASK-01"
+
+# Or REST API with a PAT
+curl -sS -u ":$AZURE_DEVOPS_EXT_PAT" -X POST \
+  -H "Content-Type: application/json" \
+  "https://dev.azure.com/{org}/{project}/_apis/git/repositories/{repo}/pullrequests?api-version=7.1" \
+  -d '{"sourceRefName":"refs/heads/feature/US-001-…","targetRefName":"refs/heads/develop","title":"US-001 TASK-01"}'
+```
+
+- Always surface the PR URL (`https://dev.azure.com/{org}/{project}/_git/{repo}/pullrequest/{id}`)
+- Emit `pr_opened` / `pr_updated` via `partitura:notify` when notifications are enabled
+
+---
+
+## Notifications (`settings.notifications`)
+
+Master switch. When OFF, `partitura:notify` is a no-op (exit 0). Enable individual channels with `notify_slack` / `notify_discord` / `notify_telegram`.
+
+### Events
+
+| Event | Typical source |
+| --- | --- |
+| `task_done` | Auto from `partitura:task-done` |
+| `spec_done` | Auto from `partitura:spec-approve` |
+| `pr_opened` / `pr_updated` | Implement skill when github/gitlab/bitbucket is YES |
+| `spec_review` | Implement handoff → REVIEW |
+| `spec_blocked` / `review_changes` | Review skill |
+| `schedule_drift` | Lucille |
+| `ship_go` / `ship_nogo` | Ship skill |
+| `security_fail` | Quality / OWASP gate |
+| `doctor_fail` | Doctor (skill-opt-in) |
+| `custom` | Any skill |
+
+Manual send:
+
+```bash
+php bin/console partitura:notify \
+  --event=custom \
+  --title="Hello from Partitura" \
+  --body="Optional details" \
+  --url="https://example.com"
+```
+
+### Slack
+
+1. Create an [Incoming Webhook](https://api.slack.com/messaging/webhooks) for the target channel
+2. Add to `.env.local`:
+
+```
+PARTITURA_SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+```
+
+3. Enable:
+
+```bash
+php bin/console partitura:settings-set --notifications=YES --notify-slack=YES
+```
+
+### Discord
+
+1. Server Settings → Integrations → Webhooks → New Webhook → copy URL
+2. Add to `.env.local`:
+
+```
+PARTITURA_DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+```
+
+3. Enable:
+
+```bash
+php bin/console partitura:settings-set --notifications=YES --notify-discord=YES
+```
+
+### Telegram
+
+1. Talk to [@BotFather](https://t.me/BotFather) → `/newbot` → copy the bot token
+2. Start a chat with your bot (or add it to a group)
+3. Get `chat_id` (e.g. message [@userinfobot](https://t.me/userinfobot), or call `https://api.telegram.org/bot<TOKEN>/getUpdates` after sending a message)
+4. Add to `.env.local`:
+
+```
+PARTITURA_TELEGRAM_BOT_TOKEN=123456:ABC...
+PARTITURA_TELEGRAM_CHAT_ID=123456789
+```
+
+5. Enable:
+
+```bash
+php bin/console partitura:settings-set --notifications=YES --notify-telegram=YES
+```
+
+### Missing credentials
+
+If a channel is ON but its env vars are missing, that channel is **skipped with a warning** — the workflow never fails because of notification delivery.
+
+---
+
+## Dashboard sign-in (follows `APP_ENV`)
+
+There is no `dashboard_auth` setting. Who gets into `/partitura` follows the environment:
+
+| `APP_ENV` | What the dashboard does |
+| --- | --- |
+| `dev` (and `test`) | Open. No sign-in: whoever reaches it acts as an admin. |
+| anything else that is not `prod` (`staging`, `qa`, `preview`, …) | A sign-in page — username and password, or a passkey. An authenticator (TOTP) is optional, each user turns it on from **Account**. |
+| `prod` | Not served, unless `PARTITURA_FORCE_IN_PROD=true`. Then every user signs in with a passkey, or with a password **and** an authenticator, enrolled at the first sign-in if needed. |
+
+Users live in `.partitura/auth.yaml`: password hashes (bcrypt/argon2id), roles, and the authenticator secret encrypted with `APP_SECRET` — no database, no `User` entity, no cleartext. The file is git-ignored and never committed. There is **no sign-up and no password reset**: an admin creates users and sets passwords, on the **Users** page or from the shell — the first admin of a server always from the shell.
+
+```bash
+php bin/console partitura:dashboard-user add andrea --role=admin      # prompts for the password (12+ characters)
+php bin/console partitura:dashboard-user add giulia --role=pm --password='…'
+php bin/console partitura:dashboard-user role giulia dev
+php bin/console partitura:dashboard-user password giulia               # a new password; her sessions end
+php bin/console partitura:dashboard-user rename giulia giulia.rossi
+php bin/console partitura:dashboard-user totp-reset giulia             # lost phone: she enrols again
+php bin/console partitura:dashboard-user remove giulia
+php bin/console partitura:dashboard-user list
+```
+
+| Role | Sees |
+| --- | --- |
+| `admin` | Everything: every page, **Users**, **API token**, **Anonymization**, the file manager, the **Agent** chat, where the database lives. |
+| `dev` | Everything but Users, API token, Anonymization, the Agent chat, and the file manager; never the host or name of the database. In production the Database page and its downloads are **anonymized**. |
+| `pm` | Workflow, Insights, Reference — not the Workspace (About, Settings, Skills, file manager, Database, Symfony, Git); the Logs outside production only. |
+| `ext` | Workflow only: Board, PRD, Inception, Plan, Roadmap, Design and its mockups. |
+
+- An admin cannot remove or rename themself, nor change their own role; another admin can, and an admin can act on every other admin.
+- A changed password, a removed user, or a changed role takes effect on the next request of every open session.
+- Wrong passwords are throttled per address (`PARTITURA_DASHBOARD_AUTH_MAX_ATTEMPTS`, default 20 a minute) and per name (5 a minute); wrong codes per name. A code is good once.
+- `.partitura/auth-audit.log` (git-ignored) keeps one JSON line per sign-in, failure, second factor, user change, token, anonymization map, file-manager zip, agent chat started, agent sign-in started, and agent account changed — never a password, a code, a token, an API key, what was said to an agent, or what was typed into its sign-in. `PARTITURA_DASHBOARD_AUTH_AUDIT=false` turns it off.
+- With no user yet, a shared host answers **HTTP 503** and says how to create the first admin.
+- `.partitura/auth.yaml` written before 5.1 (`users: {name: hash}`) is read as it is — every user an admin — and `partitura:update` rewrites it with roles.
+- The authenticator app shows the account under `PARTITURA_DASHBOARD_AUTH_ISSUER` (default `APP_NAME`). The QR code is drawn on the server; the secret never leaves it.
+- Serve the dashboard over **HTTPS** on every shared host, and behind a proxy trust it (`framework.trusted_proxies`) so the limits see the visitor's address.
+
+---
+
+## API access (`settings.api_auth`)
+
+The token of the `/partitura/api/*` JSON API. An admin makes it on the **API token** page of the dashboard, or from the shell; it is shown **once**, and only its hash is kept in `.partitura/auth.yaml`. Rotating it ends the old one at once.
+
+```bash
+php bin/console partitura:api-token generate   # or: rotate, revoke, show
+```
+
+A token set in the environment works too (`PARTITURA_API_TOKEN=…` in `.env.local`). Send it on every request as either header:
+
+```
+Authorization: Bearer <token>
+X-Partitura-Token: <token>
+```
+
+### Behaviour
+
+| Where | No token exists | A token exists |
+| --- | --- | --- |
+| `dev` / `test`, `api_auth=NO` (default) | Open | Every request needs it, reads included |
+| `dev` / `test`, `api_auth=YES` | **HTTP 503** with how to make one | Every request needs it |
+| any other environment | **HTTP 503** with how to make one | Every request needs it |
+| `prod` | Hidden (404) unless `PARTITURA_FORCE_IN_PROD=true`; then as above | |
+
+A user signed in on the dashboard whose role sees the API reference reads it from the browser without the token — never a write, the group has no CSRF.
+
+### Calling the API (client side)
+
+Every `/partitura/api/*` endpoint accepts the token in **either** of the two headers above. Keep it in the caller's own environment (never hard-code it). Examples below assume `PARTITURA_API_TOKEN` and `PARTITURA_BASE_URL` (e.g. `https://staging.acme.test`) are exported.
+
+**curl / shell**
+
+```bash
+curl -sS -H "Authorization: Bearer $PARTITURA_API_TOKEN" \
+  "$PARTITURA_BASE_URL/partitura/api/board"
+
+curl -sS -H "Authorization: Bearer $PARTITURA_API_TOKEN" \
+  "$PARTITURA_BASE_URL/partitura/api/diagnostics?no_logs=1"
+```
+
+**PHP (Symfony HttpClient)**
+
+```php
+use Symfony\Component\HttpClient\HttpClient;
+
+$partitura = HttpClient::createForBaseUri(rtrim($_ENV['PARTITURA_BASE_URL'], '/').'/partitura/api/', [
+    'auth_bearer' => $_ENV['PARTITURA_API_TOKEN'],
+]);
+
+$board = $partitura->request('GET', 'board')->toArray();
+$diag  = $partitura->request('GET', 'diagnostics', ['query' => ['no_logs' => 1]])->toArray();
+```
+
+**JavaScript / Node (fetch)** — server-side only; never ship the token to a browser bundle:
+
+```js
+const base = `${process.env.PARTITURA_BASE_URL}/partitura/api`;
+const headers = { Authorization: `Bearer ${process.env.PARTITURA_API_TOKEN}` };
+
+const board = await fetch(`${base}/board`, { headers }).then(r => r.json());
+```
+
+**CI (GitHub Actions)** — store the token as an encrypted secret and pass it through the environment:
+
+```yaml
+- name: Partitura delivery snapshot
+  env:
+    PARTITURA_API_TOKEN: ${{ secrets.PARTITURA_API_TOKEN }}
+    PARTITURA_BASE_URL: https://staging.acme.test
+  run: |
+    curl -sS --fail -H "Authorization: Bearer $PARTITURA_API_TOKEN" \
+      "$PARTITURA_BASE_URL/partitura/api/board" > board.json
+```
+
+**Backstage** — set `partitura.io/api-url` on the entity and let the Backstage **backend proxy** attach `PARTITURA_API_TOKEN` server-side (see `.partitura/runtime-ops.md`); the browser plugin never sees the token.
+
+Fetching the OpenAPI contract itself also needs the token once one exists:
+
+```bash
+curl -sS -H "X-Partitura-Token: $PARTITURA_API_TOKEN" \
+  "$PARTITURA_BASE_URL/partitura/api/openapi.json" > partitura-openapi.json
+```
+
+### Notes
+
+- The token protects **every** endpoint in the group — `/board`, `/specs`, `/specs/{code}`, `/prd`, `/metrics`, **`/diagnostics`**, `/backstage`, `/backstage/catalog-info.yaml`, `/openapi.json`, and the Swagger UI at `/docs`.
+- A wrong or missing token returns **HTTP 401**; where a token is required and none exists the endpoints return **HTTP 503** (fail-closed): a JSON `message` that says how to make one, or the same explanation as a page when a browser opens the API docs.
+- The token is sent on every request — always serve the API over **HTTPS** on shared/staging hosts.
+- Call the API through a server-side proxy so the token never reaches browser code.
+- The `php bin/console partitura:diagnostics` **CLI** command and the MCP `diagnostics` tool are local and need no token — only the HTTP endpoint is gated.
+
+### Rate limit, audit log & caching
+
+Independent of `api_auth`, always on:
+
+- **Rate limit** — `/partitura/api/*` is throttled per IP by `partitura.api.rate_limit` (`"max,minutes"`, default `120,1`). Over the limit → **HTTP 429** with `Retry-After`. Set `PARTITURA_API_RATE_LIMIT=0` (or empty) to disable.
+- **Audit log** — the API answers reads only; should a mutating request reach it, it appends one JSON line to `.partitura/api-audit.log` (timestamp, method, path, IP, whether a token was sent, status — never bodies). The file is git-ignored automatically. Disable with `PARTITURA_API_AUDIT=false`; relocate with `PARTITURA_API_AUDIT_FILE=`.
+- **Conditional requests** — `GET /board`, `/specs`, `/specs/{code}`, `/prd`, `/metrics` return an `ETag`. Send it back as `If-None-Match` to get **HTTP 304** when nothing changed — ideal for pollers.
+- **Pagination** — `GET /specs` takes `?page` (1-based) and `?per_page` (1-200, default 50); the body carries `total`, `page`, `per_page`, `total_pages`.
+- **Security headers** — every dashboard and API response carries `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`; dashboard pages also send `X-Frame-Options: DENY`.
+
+## Security scanners (`settings.security` + `settings.security_provider`)
+
+Brings the open findings of a security scanner into the workflow. OFF by default. The user associates **one** scanner; it scans on its side, Partitura runs none and installs nothing:
+
+| Scanner | What it scans | Ids |
+| --- | --- | --- |
+| **Aikido** — SaaS, [aikido.dev](https://www.aikido.dev/) | The repository through the git provider: dependencies, code, secrets, IaC, containers | Numbers (`24`) |
+| **Hackly** — self-hosted, [hackly.web.ap.it](https://hackly.web.ap.it/) | A clone of the repository (Semgrep, Trivy, Gitleaks, Composer audit) and the verified domains linked to it (TLS, headers, exposed paths, Nuclei, ZAP) | UUIDs |
+
+```bash
+php bin/console partitura:settings-set --security-provider=aikido   # or hackly; none turns it off
+php bin/console partitura:security-status
+```
+
+`--aikido=YES` is the name the setting had before 5.1 and still means `--security-provider=aikido`. The same commands work for both scanners:
+
+| Command (`php bin/console partitura:`) | What it does |
+| --- | --- |
+| `security-status` | Scanner, credentials, repository, last scan, `hints` |
+| `security-issues [--new] [--severity=] [--report] [--gate] [--detail={id}]` | The open findings with `state` `new` · `in_backlog` · `waived` · `false_positive`, and `gate.verdict`; `--detail` gives one finding as a brief and a fix prompt |
+| `security-plan --ids=…` | Groups confirmed ids by kind and fix for triage (a leaked secret never merges) |
+| `security-link {ids} --spec=US-XXX` · `--waive --reason="…"` · `--false-positive --reason="…"` · `--forget` | What was decided, kept in `.partitura/aikido.yaml` or `.partitura/hackly.yaml` (committed: ids and decisions, never a credential) and told to the scanner; `--local` tells nothing |
+| `security-push` | Tells the scanner the decisions it was not told (`unsent`) |
+| `security-repos [--search=]` · `--use={id}` · `--forget` | Which repository of the scanner this project is, when the git remote finds none |
+| `security-scan` | Asks for a new scan (Hackly: `--depth=quick\|standard\|deep`, `--include-targets`) |
+| `security-register` | `{paths.security}/security-register.md` for the client: every finding open, resolved, or ignored with its reason, in the PRD language |
+
+The `aikido-*` commands are the older names of the same Aikido steps. Through the MCP tool `run-command` an agent may run `security-status`, `security-issues` (not `--report`), `security-plan`, and `security-repos --search` — the reads; every command that decides, writes, or scans runs in the terminal. `/mate-partitura-security` downloads, confirms, groups, and hands each group to `/mate-partitura-triage`; `/mate-partitura-ship` runs `security-issues --gate --report`; `/partitura/security` shows the findings, the decisions, and the verdict of the gate.
+
+### Aikido (`security_provider: aikido`)
+
+**Aikido scans the repository on its side**; Partitura reads what it found, over the public REST API, and tells Aikido what the user decided about each finding.
+
+#### Setup
+
+1. Connect the repository in Aikido, through the git provider (GitHub, GitLab, Bitbucket, Azure DevOps). Partitura cannot do this step.
+2. In Aikido, **Settings → Integrations → Public REST API**, create a client. Reading needs the `issues:read` and `repositories:read` scopes; telling Aikido a decision needs `issues:write`; asking for a scan needs `repositories:write`.
+3. Put the credentials in `.env.local` — never in `.partitura/`, which is committed:
+
+```dotenv
+PARTITURA_AIKIDO_CLIENT_ID=
+PARTITURA_AIKIDO_CLIENT_SECRET=
+PARTITURA_AIKIDO_REGION=eu            # eu (default) · us · au · me
+PARTITURA_AIKIDO_REPOSITORY=          # id or name in Aikido, for this machine; empty = chosen or found from the git remote
+PARTITURA_AIKIDO_FAIL_ON=high         # critical · high · medium · low · none
+PARTITURA_AIKIDO_PUSH_DECISIONS=true  # false = decisions stay in the project, Aikido is told nothing
+```
+
+4. Turn it on and check:
+
+```bash
+php bin/console partitura:settings-set --security-provider=aikido
+php bin/console partitura:security-status
+```
+
+#### The repository
+
+Partitura finds the repository of the workspace from the git remote of the project, by its address or by its name. When the code is scanned under another repository — a fork, a mirror, a monorepo, a name that differs — nothing matches: `security-status` answers `needs_repository: true`, and **the user is asked which one it is**. `/mate-partitura-security` asks in chat, `/partitura/security` shows the list with a form, and from the terminal:
+
+```bash
+php bin/console partitura:security-repos                # the repositories of the workspace
+php bin/console partitura:security-repos --search=shop  # only the names that hold these letters
+php bin/console partitura:security-repos --use=12       # this project is repository 12 (or its exact name)
+php bin/console partitura:security-repos --forget       # back to the git remote
+```
+
+The choice is kept in `.partitura/aikido.yaml`, which is committed, so every machine reads the same repository. `PARTITURA_AIKIDO_REPOSITORY` in `.env.local` names it for one machine and wins there. Nothing is ever chosen for the user: a name that looks alike is not a match.
+
+#### Decisions are told to Aikido
+
+What the user decides here is sent to Aikido, so the workspace says the same as the project:
+
+| Decision | In Aikido |
+| --- | --- |
+| `security-link 40 --waive --reason="…"` | The finding is **ignored**, with the reason as its comment |
+| `security-link 24 --spec=US-012` | A **note** on the finding: the spec that fixes it |
+| `security-link 40 --forget` | The waiver is taken back: the finding is open again |
+
+- A finding can be in several repositories of the workspace. When it is, only the issues of **this** repository are ignored, and the other projects keep theirs.
+- The credentials need the `issues:write` scope. When Aikido refuses, or cannot be reached, **the decision is kept** and listed as `unsent`; `php bin/console partitura:security-push` tells it later. It also tells the decisions taken with an earlier version.
+- A waiver Aikido would not take back is not forgotten here, so the two never disagree.
+- `--local` on `security-link` keeps one decision in the project; `PARTITURA_AIKIDO_PUSH_DECISIONS=false` keeps them all.
+- A waived finding leaves the open ones as soon as Aikido ignores it, and is listed under *No longer open in Aikido* with its reason.
+
+#### The register for the client
+
+`php bin/console partitura:security-register` writes `{paths.security}/security-register.md`, and **Register for the client (.md)** on `/partitura/security` downloads it: every finding of the repository — **open** with the fix that is planned, **resolved** with the date, **ignored** with the date and the reason — and a count by severity. It is the document a client or an auditor asks for, written in the language of the PRD.
+
+The reason of a finding waived here is the one the user wrote. Aikido does not give back the reason of a finding ignored there by hand: the register lists it, and says the reason is kept in Aikido.
+
+#### When ON
+
+- `/mate-partitura-security` downloads the open findings, has the user confirm each one (resolve, waive, or skip), groups the confirmed ids with `partitura:security-plan`, and hands each resolution group to `/mate-partitura-triage`, which routes it to `/mate-partitura-bug` or `/mate-partitura-feature`. The spec that fixes a finding is recorded with `partitura:security-link`.
+- `/mate-partitura-ship` runs `php bin/console partitura:security-issues --gate --report`: `FAIL` is a release blocker, `WARN` a note.
+- `{paths.security}/security-report.md` is the report for the team: every open finding with its decision. `{paths.security}/security-register.md` is the register for the client.
+- `.partitura/aikido.yaml` keeps the decisions, whether Aikido was told, and the repository that was chosen. Commit it, so a finding handed to the backlog on one machine is not handed over again on another.
+
+#### What it never does
+
+- It never calls Aikido while it is not the associated scanner.
+- It never writes a credential or an access token to a file of the project: the token lives in the cache for as long as Aikido says it lasts.
+- It never marks a finding as fixed. A finding leaves the list when Aikido no longer reports it — after the fix is merged and scanned.
+- It never waives a finding. Only the user does, with a reason of at least a sentence — and only then is Aikido told to ignore it.
+- It never writes to Aikido anything but a decision of the user: no finding is closed, snoozed, or rated again.
+- It never chooses the repository: when the git remote finds none, the user names it.
+
+The address of the token endpoint is derived from the region (`https://app.{region}.aikido.dev/api/oauth/token`). Set `PARTITURA_AIKIDO_BASE_URL` when the workspace is reached through another address.
+
+### Hackly (`security_provider: hackly`)
+
+Hackly is **self-hosted**: Partitura reads **your** instance. [hackly.web.ap.it](https://hackly.web.ap.it/) is its documentation, never an instance — the status says so when `PARTITURA_HACKLY_URL` points at it.
+
+#### Setup
+
+1. In your Hackly, add the repository (Repositories → New, with a GitHub token that reads it). Link its domains to it if you want their findings too — they must be verified by DNS in Hackly.
+2. Create a personal token: Profile → API tokens. `read` lists; `write` lets Partitura tell Hackly a decision and ask for a scan.
+3. Put the address of the instance and the token in `.env.local`:
+
+```dotenv
+PARTITURA_HACKLY_URL=https://hackly.example.com   # your instance; /api is added
+PARTITURA_HACKLY_TOKEN=hk_…
+PARTITURA_HACKLY_REPOSITORY=                       # uuid or owner/name, for this machine; empty = chosen or found from the git remote
+PARTITURA_HACKLY_INCLUDE_TARGETS=true              # read the findings of the linked domains too
+PARTITURA_HACKLY_FAIL_ON=high                      # high, medium, low, or none
+PARTITURA_HACKLY_SCAN_PROFILE=standard             # quick, standard, or deep
+PARTITURA_HACKLY_PUSH_DECISIONS=true               # false = Hackly is told nothing
+```
+
+4. `php bin/console partitura:settings-set --security-provider=hackly`, then `php bin/console partitura:security-status`.
+
+#### Decisions are told to Hackly
+
+| Decision | In Hackly |
+| --- | --- |
+| `security-link {id} --spec=US-012` | The finding is **acknowledged** — the spec is kept in `.partitura/hackly.yaml` |
+| `security-link {id} --waive --reason="…"` | **Acknowledged** — Hackly has no "accepted risk"; the reason is kept here and in the register |
+| `security-link {id} --false-positive --reason="…"` | **False positive**, with the reason as its note (8–2000 characters) |
+| `security-link {id} --forget` | **Open** again |
+
+Hackly refusing (a `read` token, no network) undoes nothing: the decision stays `unsent` until `security-push`.
+
+#### What is read, and how the gate is made
+
+- The findings of the repository — and of the domains linked to it, unless `PARTITURA_HACKLY_INCLUDE_TARGETS=false` — in the states `open` and `ack`. Passed checks and scan deltas are left out.
+- Severities are Hackly's three: `high`, `medium`, `low`. Reachable code comes first among the same severity.
+- The gate is computed here, on the findings of this project: Hackly's own CI gate (`/v1/gates/ci`) looks at the whole workspace.
+- `security-issues --detail={uuid}` quotes Hackly's own brief and fix prompt: that prompt is what triage hands to the fix.
+- `security-scan` asks for a repository scan; `--include-targets` deep-scans the verified linked domains too. Target scans and penetration tests are started in Hackly: each needs its DNS check.
+- The register lists fixed findings as resolved and false positives as ignored, with the note written in Hackly when none was written here.
+
+#### What it never does
+
+- It never calls Hackly while it is not the associated scanner, and never with the token printed or written under `.partitura/`.
+- It never marks a finding as fixed: a finding leaves the list when Hackly no longer reports it — after the fix is merged and scanned.
+- It never waives or calls a finding a false positive: only the user does, with a reason.
+- It never chooses the repository: when the git remote finds none, the user names it.
+
+## Production errors (`settings.errors` + `settings.errors_provider`)
+
+Brings the errors the running application throws into the workflow. OFF by default. **One tracker at a time** records them; Partitura reads the open ones back, puts them together into bugs, has you confirm them, plans resolution groups with `partitura:errors-plan`, and hands **each group** to `/mate-partitura-triage`.
+
+### Choose the tracker
+
+`/mate-partitura-error` asks which one, Boogle included, when none is set — or name it yourself:
+
+```bash
+php bin/console partitura:settings-set --errors=YES --errors-provider=sentry
+php bin/console partitura:errors-status
+```
+
+| Provider | The application sends with | Partitura reads | One row is | Closes from Partitura |
+| --- | --- | --- | --- | --- |
+| **boogle** (default) | a listener of the application (**Boogle**, below) | The admin API of the [Boogle](https://boogle.web.ap.it/) the team hosts | a throw | Yes |
+| **sentry** | `sentry/sentry-symfony` | The unresolved issues of a project | a bug | Yes |
+| **bugsnag** | `bugsnag/bugsnag-symfony` | The open errors of a project | a bug | Yes |
+| **flare** | `spatie/flare-client-php` | The open errors of a project | a bug | Yes |
+| **datadog** | the Datadog agent, or the logs | The open issues of Error Tracking — or the error logs | a bug — a throw with logs | Yes — No with logs |
+| **rollbar** | `rollbar/rollbar`, through a Monolog handler | The active items of a project | a bug | Yes |
+| **honeybadger** | `honeybadger-io/honeybadger-php` | The unresolved faults of a project | a bug | Yes |
+| **cloudwatch** | the Monolog channel, shipped to AWS | The log events that match an error filter, through the AWS CLI | a throw | No |
+
+`--boogle=YES` is the name the setting had when Boogle was the only tracker: it is `--errors=YES --errors-provider=boogle`, and `settings.boogle` is kept in step with the two. Turning `errors` off keeps the tracker that was named.
+
+- **One row is a throw** — Partitura puts together the rows that share the exception, the file, and the line, counts them, and draws them day by day on `/partitura/errors`.
+- **One row is a bug** — the tracker grouped already: its grouping and its count are kept. The page has no day chart, since the tracker says when a bug was last thrown and not each time.
+
+### What goes in `.env.local`
+
+Always a credential that **reads** the tracker — never the key the application reports with (`SENTRY_DSN`, `BUGSNAG_API_KEY`, `FLARE_KEY`, `ROLLBAR_TOKEN`, `HONEYBADGER_API_KEY`). The variables of each tracker are in its section below, and `errors-status` names every one that is missing. Two are shared:
+
+```dotenv
+PARTITURA_ERRORS_CACHE=300     # seconds the dashboard keeps what it read
+PARTITURA_ERRORS_TIMEOUT=15    # seconds a call to the tracker may take
+```
+
+### When ON
+
+- `/mate-partitura-error` — the same skill for every tracker; it asks which one when none is set — downloads the open errors, writes `{paths.support}/errors.md`, has you confirm each bug (resolve, ignore with a reason, or skip), groups the confirmed codes with `partitura:errors-plan`, and hands each group to `/mate-partitura-triage`. The spec that fixes it is recorded with `partitura:errors-link`.
+- `/partitura/errors` shows the bugs, how many times each was thrown, and what was decided. **Download report (.md)** saves the report.
+- `.partitura/boogle.yaml` keeps the decisions — the file keeps its name, whichever the tracker. Commit it, so a bug handed to the backlog on one machine is not handed over again on another, nor the next time it is thrown.
+- `partitura:errors-resolve` closes an error in the tracker once its fix is released, where the tracker allows it. An error closed this way and thrown again is shown as **back after the fix**.
+- `partitura:boogle-status`, `boogle-errors`, `boogle-plan`, `boogle-link`, and `boogle-resolve` are the old names of `errors-status`, `errors-list`, `errors-plan`, `errors-link`, and `errors-resolve`, and still answer.
+
+### What it never does
+
+- It never calls a tracker while `errors` is `NO`.
+- It never reads the user, the query string, or the payload of a request into a file, a report, the cache, or the chat. It keeps the exception, the message with addresses and long secrets masked, the file and line, the method and the path.
+- It never writes to a tracker by itself: `errors-resolve` runs when the user asks, and is not allowed through the MCP tool. `partitura:errors-plan` only reads, and is.
+- It never leaves an error as it is. Only the user does, with a reason of at least a sentence.
+
+## Boogle (`errors_provider: boogle`)
+
+[Boogle](https://boogle.web.ap.it/) is the exception tracker and uptime monitor the team hosts; the application sends its exceptions there. Partitura reads them back over the admin API.
+
+1. Have the application send its exceptions to Boogle. No Symfony client exists: a listener on `ExceptionEvent` (and `WorkerMessageFailedEvent`), in `prod` only, posts to `BOOGLE_SERVER` (`…/api/log`) the JSON that [boogle-client](https://github.com/andreapollastri/boogle-client) documents, *JSON payload shape*. Partitura does not do this step.
+2. In Boogle, as an **admin** user, create a token in the profile under **API tokens**. The admin API answers to admin users only.
+3. Put the address and the token in `.env.local` — never in `.partitura/`, which is committed:
+
+```dotenv
+PARTITURA_BOOGLE_URL=https://boogle.example.com   # empty = taken from BOOGLE_SERVER
+PARTITURA_BOOGLE_TOKEN=
+PARTITURA_BOOGLE_PROJECT=                          # id or title in Boogle; empty = found from BOOGLE_PROJECT_KEY, then DEFAULT_URI
+```
+
+4. Turn it on and check:
+
+```bash
+php bin/console partitura:settings-set --errors=YES --errors-provider=boogle   # or --boogle=YES
+php bin/console partitura:errors-status
+```
+
+- What is open is `OPEN` and `READ` in Boogle: seen is not fixed. Codes are the ones of Boogle (`#BUG12`).
+- Boogle also watches uptime: the times the application did not answer (`#OUT…`) are listed apart, as **outages**, and handed to triage only when asked.
+- `errors-resolve` closes every open occurrence of the bug as `FIXED` (`--status=DONE` for the other word Boogle has), with the spec that fixed it in the history.
+- The key and the token of a project, which Boogle sends with the list of projects, are never kept: they are compared with `BOOGLE_PROJECT_KEY` and dropped.
+
+The token reads **every project** of that Boogle, because Boogle gives tokens to users and not to projects. Keep it in `.env.local` and in the secrets of the CI.
+
+## Sentry (`errors_provider: sentry`)
+
+```dotenv
+PARTITURA_SENTRY_AUTH_TOKEN=             # or SENTRY_AUTH_TOKEN — scope event:read; event:write to close an issue
+PARTITURA_SENTRY_ORGANIZATION=           # or SENTRY_ORG — the slug of the organization
+PARTITURA_SENTRY_PROJECT=                # or SENTRY_PROJECT — the slug of the project
+PARTITURA_SENTRY_URL=https://sentry.io   # a self-hosted Sentry, or a region such as https://de.sentry.io
+```
+
+Reads the unresolved issues of the project, the ones thrown the most first, a hundred at most. Codes are the short ids of Sentry (`SHOP-1A`). `errors-resolve` marks the issue resolved.
+
+## Bugsnag (`errors_provider: bugsnag`)
+
+```dotenv
+PARTITURA_BUGSNAG_AUTH_TOKEN=     # a personal auth token: My account → Personal auth tokens
+PARTITURA_BUGSNAG_PROJECT_ID=     # Project settings → General
+PARTITURA_BUGSNAG_PROJECT_NAME=   # optional: the title of the report
+```
+
+Reads the open errors of the project over the Data Access API, a hundred at most. `errors-resolve` marks the error fixed.
+
+## Flare (`errors_provider: flare`)
+
+```dotenv
+PARTITURA_FLARE_TOKEN=            # a personal access token: scope read; write to resolve an error
+PARTITURA_FLARE_PROJECT_ID=
+PARTITURA_FLARE_PROJECT_NAME=     # optional: the title of the report
+```
+
+Reads the errors of the [Flare](https://flareapp.io/) project and leaves out the ones resolved or snoozed there. `errors-resolve` resolves the error.
+
+## Datadog (`errors_provider: datadog`)
+
+```dotenv
+PARTITURA_DATADOG_API_KEY=               # or DD_API_KEY
+PARTITURA_DATADOG_APP_KEY=               # or DD_APP_KEY
+PARTITURA_DATADOG_SITE=datadoghq.com     # or DD_SITE: datadoghq.eu, us3.datadoghq.com, …
+PARTITURA_DATADOG_SERVICE=               # the service the application is tagged with; empty = APP_NAME
+PARTITURA_DATADOG_SOURCE=error_tracking  # or logs
+PARTITURA_DATADOG_TRACK=trace            # the track of Error Tracking: trace (APM), logs, or rum
+```
+
+With `error_tracking`, reads the open issues of the service in [Datadog](https://www.datadoghq.com/) Error Tracking over the last two weeks; `errors-resolve` sets the issue to resolved. With `logs`, reads the error logs of the service (`status:error`) over the last two weeks from Log Management, one row for each throw, and nothing is closed from Partitura.
+
+## Rollbar (`errors_provider: rollbar`)
+
+```dotenv
+PARTITURA_ROLLBAR_ACCESS_TOKEN=   # a project access token: scope read; write to resolve an item
+PARTITURA_ROLLBAR_PROJECT_NAME=   # optional: the title of the report
+```
+
+Reads the active items of the project the token belongs to. Codes are the numbers of the items (`#RB57`). `errors-resolve` resolves the item.
+
+## Honeybadger (`errors_provider: honeybadger`)
+
+```dotenv
+PARTITURA_HONEYBADGER_AUTH_TOKEN=     # the personal authentication token of a user: profile → Authentication
+PARTITURA_HONEYBADGER_PROJECT_ID=     # as in the address of the page of the project
+PARTITURA_HONEYBADGER_PROJECT_NAME=   # optional: the title of the report
+```
+
+Reads the faults that are neither resolved nor ignored, the most frequent first, a hundred at most. `errors-resolve` marks the fault resolved.
+
+## AWS CloudWatch Logs (`errors_provider: cloudwatch`)
+
+```dotenv
+PARTITURA_CLOUDWATCH_LOG_GROUP=          # the log group the application writes to
+PARTITURA_CLOUDWATCH_REGION=eu-west-1    # or AWS_DEFAULT_REGION
+PARTITURA_CLOUDWATCH_PROFILE=            # optional: a profile of the AWS CLI
+PARTITURA_CLOUDWATCH_FILTER="?ERROR ?Exception ?CRITICAL"
+```
+
+No key of AWS is kept by Partitura: it runs `aws logs filter-log-events` with the AWS CLI signed in on the machine (`aws configure`, or the keys in the environment), over the last two weeks, three hundred events at most. The exception and the place in the code are read from the text of each line. Nothing is closed from Partitura.
+
+## Security scan (`settings.security_scan`)
+
+Folds the **static security scan** into `/mate-partitura-review` and the pre-ship gate. OFF by default. Partitura does **not** bundle Psalm and never scans on its own: the setting makes review and ship do it; otherwise someone asks — `php bin/console partitura:checkpoint-scan`, or *Run the scan* on the dashboard (**Security**).
+
+Backed by [Psalm](https://psalm.dev/docs/security_analysis/) taint analysis with `psalm/plugin-symfony`: it follows user input to SQL, HTML, a shell, a file, a URL. Partitura adds checks of the configuration: debug in production, committed secrets, firewalls, hashers, CSRF, cookies, CORS, TLS. Dependencies: `partitura:vendor-audit`.
+
+### Setup
+
+1. Install the scanner as a dev dependency of the **target app** (not of Partitura):
+
+```bash
+composer require --dev vimeo/psalm psalm/plugin-symfony
+vendor/bin/psalm --init && vendor/bin/psalm-plugin enable psalm/plugin-symfony
+```
+
+2. Enable the gate:
+
+```bash
+php bin/console partitura:settings-set --security-scan=YES
+```
+
+3. Optional — `containerXml`, `twigCachePath`, and excluded folders in `psalm.xml`.
+
+### When ON
+
+- `/mate-partitura-review` runs `php bin/console partitura:checkpoint-scan` (`vendor/bin/psalm --taint-analysis`, kept for the dashboard) and folds the results into the review:
+  - `FAIL` → **review blocker**. Fix it, or record an explicit waiver with `php bin/console partitura:decision-log` before `/mate-partitura-ship`.
+  - `WARN` → review note, not blocking.
+- If Psalm is **not installed**, the review skill stops and asks the user to install it (Setup, step 1) or to turn the setting back OFF.
+- Owned by **Lars** (Security Expert), together with the dashboard sign-in and `api_auth`.
+- In CI run Psalm itself (`--output-format=github`).
+
+### On the dashboard
+
+**Security** shows the last scan whatever the setting: the verdict, the checks, each finding, and the trend. The result stays in `.partitura/cache/checkpoint/`, out of git: the details can quote code. `php bin/console partitura:checkpoint-scan` takes `--only=` / `--skip=` (check names), `--report` (`{paths.security}/checkpoint.md`), `--cached`, and `--gate` (`--fail-on-warn`).
+
+## SBOM and vulnerable dependencies (OSV.dev)
+
+No setting: the SBOM is read from the lockfiles, and the vulnerability check runs only when asked.
+
+- **`php bin/console partitura:sbom`** — every package of `composer.lock`, of the JavaScript lockfile of this repository (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`), and of the frontend companion when one is linked (its own lockfile, or the workspace's in a monorepo): version, direct or transitive, production or development, license, package URL. `--write=md|cyclonedx|both` saves `sbom.md` and `sbom.cdx.json` (CycloneDX 1.5) under `{paths.security}`.
+- **`php bin/console partitura:vendor-audit`** — sends the name and the version of each package, nothing else, to [OSV.dev](https://osv.dev) (`POST /v1/querybatch`, then `GET /v1/vulns/{id}`): the GitHub advisories, FriendsOfPHP, and npm. No account, no key. Each advisory comes with its severity (the advisory's word, else its CVSS 3 score), its CVE aliases, and the version that fixes it. The answer is cached in `.partitura/cache/vendor-audit.json`; advisories in `.partitura/cache/osv/`. `--gate` exits 1 on an open advisory at `--fail-on` (default `high`) or above; `--report` writes `{paths.security}/vendor-audit.md`.
+- **`php bin/console partitura:vendor-link {ids} --spec=US-012 | --waive --reason="…" | --clear`** — the decisions, in `.partitura/vendor-audit.yaml` with the trend of the checks: commit it.
+- **`/mate-partitura-vendor-check`** runs the check, has the user confirm package by package, and updates, hands to triage, or waives. `/mate-partitura-ship` runs `vendor-audit --gate`. The dashboard page **SBOM** shows it all and exports Markdown and CycloneDX.
+
+## Upgrade readiness (Packagist)
+
+**`php bin/console partitura:upgrade-check --symfony=8.2 | --php=8.4 | --db=pgsql:17`** reads `composer.lock` and asks Packagist (`https://repo.packagist.org/p2/{vendor}/{package}.json`, the public metadata Composer itself reads) which release of each direct dependency supports the target. Answers are cached for a day in `.partitura/cache/packagist/`; `--offline` reads the lock only. A package served from a private repository (a Satis, a vendor's own) is reported as `private`: Packagist cannot see it. Composer has the last word: the check lists the `--dry-run` that asks it. Used by `/mate-partitura-symfony-upgrade`, `/mate-partitura-php-upgrade`, and `/mate-partitura-db-upgrade`; the dashboard page **About** shows the versions and their support windows.

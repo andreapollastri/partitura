@@ -1,0 +1,15 @@
+# On a codebase that already has errors, `php bin/console partitura:quality --baseline`
+# writes phpstan-baseline.neon and adds it to this list: the gate then holds
+# new code to the level without asking for the past to be fixed first.
+{includes}
+
+parameters:
+    paths:
+{paths}
+{excluded}
+    # Partitura minimum — never lower without an explicit human waiver (see runtime-delivery.md).
+    level: 5
+
+    symfony:
+        # The kernel writes it in dev: php bin/console cache:warmup
+        containerXmlPath: {container}

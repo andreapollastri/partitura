@@ -1,0 +1,12 @@
+/vendor/
+/composer.lock
+/.phpunit.cache/
+/.phpunit.result.cache
+/.php-cs-fixer.cache
+/node_modules/
+/tools/docs-site/node_modules/
+/tools/docs-site/package-lock.json
+/tools/docs-demo/node_modules/
+.idea/
+.vscode/
+.DS_Store
