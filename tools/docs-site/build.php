@@ -116,11 +116,13 @@ foreach (nav_sections() as $section => $paths) {
 $llms .= "\n## Elsewhere\n\n- [Source and README](".REPO."): the package on GitHub\n- [Changelog](".REPO."/blob/main/CHANGELOG.md)\n- [Packagist](".PACKAGIST.")\n- [Larapilot](https://larapilot.web.ap.it/): the same process for Laravel\n- [Studio](https://studio.web.ap.it/): the agents of the whole team, on one server\n";
 file_put_contents($out.'/llms.txt', $llms);
 // The README shows the screenshots and diagrams of the site: give each the fingerprint of the file it shows,
-// so GitHub's image proxy and the browsers fetch a picture again when it changes.
+// so GitHub's image proxy and the browsers fetch a picture again when it changes. They come from the
+// repository, not from the site: Packagist and GitHub show them wherever the site is.
+$pictures = 'https://raw.githubusercontent.com/andreapollastri/partitura/main/docs';
 $readme = dirname(__DIR__, 2).'/README.md';
 file_put_contents($readme, preg_replace_callback(
-    '~'.preg_quote(SITE, '~').'(/img/[A-Za-z0-9._/-]+\.(?:webp|png|jpg))(?:\?v=[0-9a-f]+)?~',
-    fn (array $m): string => SITE.media($m[1]),
+    '~'.preg_quote($pictures, '~').'(/img/[A-Za-z0-9._/-]+\.(?:webp|png|jpg))(?:\?v=[0-9a-f]+)?~',
+    fn (array $m): string => $pictures.media($m[1]),
     (string) file_get_contents($readme),
 ));
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://partitura.web.ap.it"><img src="https://partitura.web.ap.it/icon-192.png" width="72" height="72" alt="Partitura"></a>
+  <a href="https://partitura.web.ap.it"><img src="https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/icon-192.png" width="72" height="72" alt="Partitura"></a>
 </p>
 
 <h1 align="center">Partitura</h1>
@@ -25,7 +25,7 @@ An open-source Symfony bundle that turns an idea into a **PRD**, **stories you c
 
 It is the Symfony edition of [Larapilot](https://larapilot.web.ap.it): the same process and the same files, written again on Symfony’s own parts.
 
-[![The Board of the Partitura dashboard on Fernway, the demo app of the documentation](https://partitura.web.ap.it/img/dashboard/board.webp?v=f1eab28b27)](https://partitura.web.ap.it/docs/dashboard/)
+[![The Board of the Partitura dashboard on Fernway, the demo app of the documentation](https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/dashboard/board.webp?v=f1eab28b27)](https://partitura.web.ap.it/docs/dashboard/)
 
 **The agent proposes. You approve what ships.**
 
@@ -109,8 +109,8 @@ If your editor does not list the MCP server, `php bin/console partitura:mcp-add 
 ## How it works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://partitura.web.ap.it/img/diagrams/loop-dark.webp?v=6d4855d5b0">
-  <img alt="The loop: an idea becomes a PRD with /mate-partitura-inception, stories with /mate-partitura-spec, a plan with /mate-partitura-plan, code with /mate-partitura-implement, proof with partitura:verify and your approval, a release with /mate-partitura-ship — then the next story. Every step is a file in .partitura/." src="https://partitura.web.ap.it/img/diagrams/loop-light.webp?v=c90c47dd9d" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/diagrams/loop-dark.webp?v=6d4855d5b0">
+  <img alt="The loop: an idea becomes a PRD with /mate-partitura-inception, stories with /mate-partitura-spec, a plan with /mate-partitura-plan, code with /mate-partitura-implement, proof with partitura:verify and your approval, a release with /mate-partitura-ship — then the next story. Every step is a file in .partitura/." src="https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/diagrams/loop-light.webp?v=c90c47dd9d" width="100%">
 </picture>
 
 ```
@@ -132,8 +132,8 @@ Git follows `git_mode` — by default **Gitflow**: `spec-start` opens one `featu
 ## Stories you can see and prove
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://partitura.web.ap.it/img/diagrams/story-dark.webp?v=b0274984ab">
-  <img alt="The anatomy of a story: who wants what and why, the screens as wireframes, the path of a request as a diagram, numbered EARS criteria with how each is proven, and the open questions that hold the plan." src="https://partitura.web.ap.it/img/diagrams/story-light.webp?v=2dab51941b" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/diagrams/story-dark.webp?v=b0274984ab">
+  <img alt="The anatomy of a story: who wants what and why, the screens as wireframes, the path of a request as a diagram, numbered EARS criteria with how each is proven, and the open questions that hold the plan." src="https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/diagrams/story-light.webp?v=2dab51941b" width="100%">
 </picture>
 
 | Part of the story | What it holds |
@@ -177,9 +177,9 @@ Your app serves it at `/partitura` — built on shadcn/ui in plain CSS, nothing 
 
 | Board | A story | Plan |
 | --- | --- | --- |
-| [![The Board of Fernway, the demo app](https://partitura.web.ap.it/img/dashboard/board-1080.webp?v=89a403ec78)](https://partitura.web.ap.it/docs/dashboard/#board) | [![A story with its sequence and architecture diagrams](https://partitura.web.ap.it/img/dashboard/spec-diagrams-1080.webp?v=4243479f5f)](https://partitura.web.ap.it/docs/stories/) | [![The Plan with AI estimates](https://partitura.web.ap.it/img/dashboard/plan-ai-1080.webp?v=7c18810d2d)](https://partitura.web.ap.it/docs/dashboard/#plan) |
+| [![The Board of Fernway, the demo app](https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/dashboard/board-1080.webp?v=89a403ec78)](https://partitura.web.ap.it/docs/dashboard/#board) | [![A story with its sequence and architecture diagrams](https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/dashboard/spec-diagrams-1080.webp?v=4243479f5f)](https://partitura.web.ap.it/docs/stories/) | [![The Plan with AI estimates](https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/dashboard/plan-ai-1080.webp?v=7c18810d2d)](https://partitura.web.ap.it/docs/dashboard/#plan) |
 | **⌘K search** | **Economics** | **Sign-in** |
-| [![The search of the dashboard](https://partitura.web.ap.it/img/dashboard/search-1080.webp?v=2be323bfa1)](https://partitura.web.ap.it/docs/dashboard/#search) | [![Economics: the same scope with AI and the traditional way](https://partitura.web.ap.it/img/dashboard/economics-1080.webp?v=1159c165b7)](https://partitura.web.ap.it/docs/economics/) | [![The sign-in page with passkeys](https://partitura.web.ap.it/img/dashboard/login-1080.webp?v=c072308780)](https://partitura.web.ap.it/docs/access/) |
+| [![The search of the dashboard](https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/dashboard/search-1080.webp?v=2be323bfa1)](https://partitura.web.ap.it/docs/dashboard/#search) | [![Economics: the same scope with AI and the traditional way](https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/dashboard/economics-1080.webp?v=1159c165b7)](https://partitura.web.ap.it/docs/economics/) | [![The sign-in page with passkeys](https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/dashboard/login-1080.webp?v=c072308780)](https://partitura.web.ap.it/docs/access/) |
 
 - **Workflow** — Board (by status, version, or sprint), PRD, Inception, Plan (a dependency-aware Gantt, the traditional way or with AI), Versions, Roadmap (with a secret public link for your client), Design (the mockups as a site you browse).
 - **Search** — **Search Partitura…** in the header (⌘K, `/`) finds stories, tasks, PRD sections, decisions, versions, documents, mockups, skills, and settings, and opens each on its place. Also `partitura:search` and the MCP tool `search`.
@@ -188,7 +188,7 @@ Your app serves it at `/partitura` — built on shadcn/ui in plain CSS, nothing 
 - **Agent** — on your machine (admins): a chat with the coding agent installed there — Claude Code, Cursor, or Codex (ChatGPT) — on the plan its CLI is signed in to (the sign-in of the CLI runs on the page, and Partitura keeps nothing of it) or on an API key of your own. Start a skill with `/`, answer the agent’s questions and permission requests on the page, and watch every command and edit as it happens. [A turn, in pictures](https://partitura.web.ap.it/docs/agent/).
 - **Updates** — from the version number at the foot of the sidebar (admins): check, update, force, nightly, and the last run as a terminal with its colours.
 
-[![The Agent page of the dashboard: the agent asks before it runs a command, and the answer is a button on the page](https://partitura.web.ap.it/img/dashboard/agent-permission.webp?v=3935bd8edd)](https://partitura.web.ap.it/docs/agent/)
+[![The Agent page of the dashboard: the agent asks before it runs a command, and the answer is a button on the page](https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/dashboard/agent-permission.webp?v=3935bd8edd)](https://partitura.web.ap.it/docs/agent/)
 
 📖 [The dashboard](https://partitura.web.ap.it/docs/dashboard/) · [The agent on the dashboard](https://partitura.web.ap.it/docs/agent/) · [Sign-in, roles & passkeys](https://partitura.web.ap.it/docs/access/)
 
@@ -216,8 +216,8 @@ Your own rituals become skills of your own in `.partitura/skills/` (`/mate-parti
 ## Console commands and MCP
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://partitura.web.ap.it/img/diagrams/mcp-dark.webp?v=d4bf179f58">
-  <img alt="MCP both ways: your agents reach Partitura's MCP server over stdio or HTTP; Partitura keeps the MCP servers of every agent as one list." src="https://partitura.web.ap.it/img/diagrams/mcp-light.webp?v=9f81d6d28b" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/diagrams/mcp-dark.webp?v=d4bf179f58">
+  <img alt="MCP both ways: your agents reach Partitura's MCP server over stdio or HTTP; Partitura keeps the MCP servers of every agent as one list." src="https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/diagrams/mcp-light.webp?v=9f81d6d28b" width="100%">
 </picture>
 
 **The `partitura` MCP server** — built on the official PHP SDK, [`mcp/sdk`](https://github.com/modelcontextprotocol/php-sdk) — over stdio (`php bin/console partitura:mcp`) and over Streamable HTTP at `/partitura/mcp`, behind the API token, for agents on other machines; with no token, on your machine, it answers only under a name of that machine (`localhost`, an address, a `.test` domain, the host of `DEFAULT_URI`). Six read-only tools: `next-step`, `backlog-list`, `spec-show`, `search`, `diagnostics`, and `run-command`, which runs the read and validate commands and refuses every option that writes.
@@ -257,8 +257,8 @@ php bin/console partitura:mcp-add docs --url=https://mcp.example.com/mcp --heade
 ## Economics
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://partitura.web.ap.it/img/diagrams/ai-vs-traditional-dark.webp?v=8aac234b85">
-  <img alt="The same scope the traditional way and with AI: about a third fewer hours, review and coordination keep every hour, and pricing_basis decides who keeps the saving." src="https://partitura.web.ap.it/img/diagrams/ai-vs-traditional-light.webp?v=923a9b0c16" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/diagrams/ai-vs-traditional-dark.webp?v=8aac234b85">
+  <img alt="The same scope the traditional way and with AI: about a third fewer hours, review and coordination keep every hour, and pricing_basis decides who keeps the saving." src="https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/diagrams/ai-vs-traditional-light.webp?v=923a9b0c16" width="100%">
 </picture>
 
 With `account` set to `FREELANCE` or `COMPANY`, `/mate-partitura-economics` and the Economics page price the project — tax regimes of 38 countries, your rate and margin, running costs, SaaS payback, a client quote in the language of the PRD — every figure with the sum that produced it. The plan hours are the **traditional** effort; the same scope **with AI** sits beside it, kind of task by kind of task, review and coordination kept whole, and `pricing_basis` (`traditional` · `shared` · `ai`) decides who keeps the saving. The Plan and the Forecast read the same model.
@@ -276,8 +276,8 @@ php bin/console partitura:economics-set --ai-level=typical --ai-tools-monthly=10
 ## Everything is a file
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://partitura.web.ap.it/img/diagrams/files-dark.webp?v=f7cbd39aed">
-  <img alt="What lands in .partitura/: config.yaml, the PRD, the backlog and the specs, the plans, the decision journal, the test results, the releases and the roadmap, the mockups, the usage ledger." src="https://partitura.web.ap.it/img/diagrams/files-light.webp?v=36ee2df57a" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/diagrams/files-dark.webp?v=f7cbd39aed">
+  <img alt="What lands in .partitura/: config.yaml, the PRD, the backlog and the specs, the plans, the decision journal, the test results, the releases and the roadmap, the mockups, the usage ledger." src="https://raw.githubusercontent.com/andreapollastri/partitura/main/docs/img/diagrams/files-light.webp?v=36ee2df57a" width="100%">
 </picture>
 
 No SaaS, no database: YAML and Markdown in `.partitura/`, committed with the code it describes and reviewed in the same pull request. `auth.yaml` (dashboard users) and the caches are git-ignored. `/mate-partitura-implement` keeps **developer domain docs** in `.partitura/docs/devs/` — the reasoning behind the code, the choices rejected, the invariants — updated in the same commit that changes the behaviour. Every explicit choice lands in `decisions.yaml`, with a guard before it is contradicted.
