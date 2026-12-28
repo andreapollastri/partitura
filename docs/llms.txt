@@ -1,6 +1,6 @@
 # Partitura
 
-> Partitura is an open-source Symfony bundle (andreapollastri/partitura, MIT) for spec-driven development with AI agents through Symfony AI Mate: an idea becomes a PRD, stories with wireframes, diagrams and numbered EARS acceptance criteria, a technical plan per story, code an agent writes task by task, tests that prove every criterion, and a release — every artifact a file in `.partitura/`, with a dashboard the app serves at `/partitura`. Version 1.0.0.
+> Partitura is an open-source Symfony bundle (andreapollastri/partitura, MIT) for spec-driven development with AI agents through Symfony AI Mate: an idea becomes a PRD, stories with wireframes, diagrams and numbered EARS acceptance criteria, a technical plan per story, code an agent writes task by task, tests that prove every criterion, and a release — every artifact a file in `.partitura/`, with a dashboard the app serves at `/partitura`. Version 1.0.1.
 
 Every console command answers one JSON envelope (`{"schema":"partitura/v1","kind":…,"data":…}`); `php bin/console partitura:context {skill}` gives an agent the files a skill needs; the `partitura` MCP server (stdio: `php bin/console partitura:mcp`; HTTP: `POST /partitura/mcp`) reads the backlog, a spec, the search, and diagnostics. The whole documentation as one text file: https://partitura.web.ap.it/llms-full.txt
 

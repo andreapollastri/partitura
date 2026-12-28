@@ -4,6 +4,10 @@ All notable changes to `partitura` will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-28
+
+The sign-in of the dashboard fits the screen of a laptop.
+
 ### Fixed
 
 - **The sign-in fits the screen** — on a laptop the drawing beside the form was taller than the window and ran past its bottom edge, taking the page with it. It is now as tall as the screen, scales with it, and stays in view when a longer form scrolls. The same goes for the pages of the authenticator.
