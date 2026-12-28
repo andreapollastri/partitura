@@ -17,7 +17,7 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
 final class PartituraBundle extends AbstractBundle
 {
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.0.1';
 
     protected string $extensionAlias = 'partitura';
 
