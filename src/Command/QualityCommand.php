@@ -52,12 +52,15 @@ class QualityCommand extends PartituraCommand
             return $this->baseline($this->quality);
         }
 
-        $presented = $this->quality->present($this->quality->run((bool) $this->option('fix')), $this->output->isVerbose());
+        $fix = (bool) $this->option('fix');
+        $presented = $this->quality->present($this->quality->run($fix), $this->output->isVerbose());
 
         if (($presented['ok'] ?? false) !== true) {
-            $hint = $presented['scope'] === 'CHANGED'
-                ? 'Fix the PHP-CS-Fixer/PHPStan findings, or run partitura:quality --fix to format the changed files.'
-                : 'Fix PHP-CS-Fixer/PHPStan findings or run partitura:quality --fix for formatting. On a codebase never formatted: settings-set --quality-scope=CHANGED and partitura:quality --baseline.';
+            $hint = match (true) {
+                $fix => 'What --fix could format is formatted: fix the findings that are left by hand, then run partitura:quality.',
+                $presented['scope'] === 'CHANGED' => 'Fix the PHP-CS-Fixer/PHPStan findings, or run partitura:quality --fix to format the changed files.',
+                default => 'Fix PHP-CS-Fixer/PHPStan findings or run partitura:quality --fix for formatting. On a codebase never formatted: settings-set --quality-scope=CHANGED and partitura:quality --baseline.',
+            };
 
             if ($presented['scope'] === 'CHANGED' && !$presented['baseline'] && $presented['phpstan']['ok'] !== true) {
                 $hint .= ' PHPStan has no baseline: partitura:quality --baseline keeps the errors the project already had out of the gate.';

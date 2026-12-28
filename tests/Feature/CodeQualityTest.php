@@ -14,6 +14,7 @@ function fakeQualityTool(string $tool, string $report, int $exit = 0, string $sa
     @mkdir(project_path('vendor/bin'), 0755, true);
     file_put_contents(project_path('vendor/bin/'.$tool), "#!/usr/bin/env php\n<?php\n"
         .'file_put_contents(__DIR__.'.var_export('/'.$tool.'.args', true).', json_encode(array_slice($argv, 1)));'."\n"
+        .'file_put_contents(__DIR__.'.var_export('/'.$tool.'.env', true).', (string) getenv("PHP_CS_FIXER_IGNORE_ENV"));'."\n"
         .'fwrite(STDERR, '.var_export($said, true).");\n"
         .'echo '.var_export($report, true).";\nexit({$exit});\n");
 }
@@ -154,6 +155,23 @@ it('answers one line per finding of either tool', function (): void {
     expect(Console::call('partitura:quality', ['--fix' => true]))->toBe(0)
         ->and(json_decode(Console::output(), true)['data']['cs_fixer'])->toMatchArray(['ok' => true, 'summary' => 'pass', 'findings' => []])
         ->and(qualityToolArguments('php-cs-fixer'))->not->toContain('--dry-run');
+});
+
+it('formats on a PHP that PHP-CS-Fixer does not know yet, and never sends back to --fix', function (): void {
+    $this->console('partitura:install')->assertSuccessful();
+    fakeQualityTool('php-cs-fixer', CLEAN_FIXER);
+    fakeQualityTool('phpstan', json_encode(['totals' => ['errors' => 1, 'file_errors' => 0], 'files' => [], 'errors' => ['Class App\\Nope not found.']]), 1);
+
+    foreach ([[], ['--fix' => true]] as $options) {
+        @unlink(project_path('vendor/bin/php-cs-fixer.env'));
+        expect(Console::call('partitura:quality', $options))->toBe(1);
+        expect((string) file_get_contents(project_path('vendor/bin/php-cs-fixer.env')))->toBe('1');
+    }
+
+    expect(json_decode(Console::output(), true)['error']['hint'])->toContain('by hand')->not->toContain('--fix for')->not->toContain('run partitura:quality --fix');
+
+    // The scripts of Composer and the CI of the project read it from the config.
+    expect((string) file_get_contents(project_path('.php-cs-fixer.dist.php')))->toContain('setUnsupportedPhpVersionAllowed(true)');
 });
 
 it('says what a tool said when it gave no report', function (): void {

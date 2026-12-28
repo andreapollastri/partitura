@@ -229,7 +229,8 @@ use Partitura\Support\App;
 
         /* ---- shell: sidebar-07, collapsible to icons, inset content ---- */
 
-        .app { min-height: 100vh; min-height: 100dvh; }
+        /* flow-root: the margin of the inset stays inside, or the page is that much taller than the screen */
+        .app { display: flow-root; min-height: 100vh; min-height: 100dvh; }
 
         .sidebar {
             position: fixed;
