@@ -147,7 +147,7 @@ $ld = [
     <div class="footer-grid">
       <div>
         <a class="brand" href="/"><?= robot() ?><span>Partitura</span></a>
-        <p>Spec-driven AI development for Symfony.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
+        <p>Spec-driven AI development for Symfony.<br>Open source, MIT, made by <a href="https://web.ap.it/">Andrea Pollastri</a>.</p>
       </div>
       <div><h4>Start</h4><ul><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/use-cases/">Use cases</a></li><li><a href="/docs/whats-new/">What’s in 1.0</a></li></ul></div>
       <div><h4>Docs</h4><ul><li><a href="/docs/stories/">Stories</a></li><li><a href="/docs/skills/">Skills</a></li><li><a href="/docs/dashboard/">Dashboard</a></li><li><a href="/docs/mcp-cli-api/">MCP, CLI &amp; API</a></li></ul></div>
