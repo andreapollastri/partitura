@@ -1,4 +1,4 @@
-# Partitura 1.0.1 — the documentation
+# Partitura 1.0.2 — the documentation
 
 Source: https://partitura.web.ap.it/
 
@@ -987,7 +987,7 @@ URL: https://partitura.web.ap.it/
 
 An open-source Symfony bundle that turns an idea into a PRD, stories with screens and testable criteria, a plan, code your AI agent writes task by task, and tests that prove it.
 
-v1.0.1 The first release: the whole process, native to Symfony
+v1.0.2 The first release: the whole process, native to Symfony
  Write the score.Let the agents play.
 
  An open-source Symfony bundle that turns an idea into a PRD, stories you can see, a plan per story, code your agent writes task by task — and the tests that prove it. Every step is a file in your repo, with a dashboard at /partitura.
@@ -1802,7 +1802,7 @@ Production errors — from your error trackerOff--errors=YES --errors-provider=�
 
 The quality gate
 
-partitura:install adds PHPStan (level 5 or more, with phpstan-symfony and, when Doctrine is there, phpstan-doctrine) and PHP-CS-Fixer (@Symfony) when the project has neither, and partitura:quality asks both for a clean result before a task is done. On an existing codebase, scope PHP-CS-Fixer to what the branch changed and keep a PHPStan baseline — see An existing codebase.
+partitura:install adds PHPStan (level 5 or more, with phpstan-symfony and, when Doctrine is there, phpstan-doctrine) and PHP-CS-Fixer (@Symfony) when the project has neither, and partitura:quality asks both for a clean result before a task is done. On an existing codebase, scope PHP-CS-Fixer to what the branch changed and keep a PHPStan baseline — see An existing codebase. The gate also runs on a PHP that PHP-CS-Fixer does not know yet; in a .php-cs-fixer.dist.php of your own, setUnsupportedPhpVersionAllowed(true) does the same for composer lint.
 
 Terminal
 php bin/console partitura:quality # PHP-CS-Fixer and PHPStan, as one JSON verdict
