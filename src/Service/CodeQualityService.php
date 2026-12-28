@@ -307,9 +307,10 @@ class CodeQualityService
             $files !== [] ? ['--path-mode=intersection', '--', ...$files] : [],
         );
 
-        // It refuses a PHP newer than the ones it knows, for fear of what it
-        // would write. A dry run writes nothing.
-        $run = $this->runBinary('php-cs-fixer', $arguments, $fix ? [] : ['PHP_CS_FIXER_IGNORE_ENV' => '1']);
+        // It refuses a PHP newer than the ones it knows, which is every new PHP
+        // for months. What it writes it parses again, PHPStan reads it next,
+        // and the diff is under Git.
+        $run = $this->runBinary('php-cs-fixer', $arguments, ['PHP_CS_FIXER_IGNORE_ENV' => '1']);
         $report = $this->json($run['stdout']);
         $changed = is_array($report['files'] ?? null) ? $report['files'] : null;
 

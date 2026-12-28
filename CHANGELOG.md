@@ -4,6 +4,16 @@ All notable changes to `partitura` will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-28
+
+The quality gate formats on PHP 8.6.
+
+### Fixed
+
+- **`partitura:quality --fix` on a new PHP** — PHP-CS-Fixer refuses a PHP newer than the ones it knows, as PHP 8.6 is today: the gate found what to format, and `--fix` stopped without formatting it. It now formats. When something is left after `--fix`, the hint says to fix it by hand instead of running `--fix` again.
+- **`composer lint` and `composer lint:check` on a new PHP** — the `.php-cs-fixer.dist.php` that `partitura:install` writes lets PHP-CS-Fixer go on. An update leaves the file of your project as it is: add `->setUnsupportedPhpVersionAllowed(true)` to its config, with PHP-CS-Fixer 3.76 or later.
+- **The dashboard fits the screen** — every page was eight pixels taller than the window, and scrolled with nothing to show.
+
 ## [1.0.1] - 2026-12-28
 
 The sign-in of the dashboard fits the screen of a laptop.

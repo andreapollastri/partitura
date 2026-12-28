@@ -19,7 +19,7 @@ return [
 ]) ?>
 
 <h2 id="the-quality-gate">The quality gate</h2>
-<p><code>partitura:install</code> adds <a href="https://phpstan.org">PHPStan</a> (level 5 or more, with <code>phpstan-symfony</code> and, when Doctrine is there, <code>phpstan-doctrine</code>) and <a href="https://cs.symfony.com">PHP-CS-Fixer</a> (<code>@Symfony</code>) when the project has neither, and <code>partitura:quality</code> asks both for a clean result before a task is done. On an existing codebase, scope PHP-CS-Fixer to what the branch changed and keep a PHPStan baseline — see <a href="/docs/getting-started/#an-existing-codebase">An existing codebase</a>.</p>
+<p><code>partitura:install</code> adds <a href="https://phpstan.org">PHPStan</a> (level 5 or more, with <code>phpstan-symfony</code> and, when Doctrine is there, <code>phpstan-doctrine</code>) and <a href="https://cs.symfony.com">PHP-CS-Fixer</a> (<code>@Symfony</code>) when the project has neither, and <code>partitura:quality</code> asks both for a clean result before a task is done. On an existing codebase, scope PHP-CS-Fixer to what the branch changed and keep a PHPStan baseline — see <a href="/docs/getting-started/#an-existing-codebase">An existing codebase</a>. The gate also runs on a PHP that PHP-CS-Fixer does not know yet; in a <code>.php-cs-fixer.dist.php</code> of your own, <code>setUnsupportedPhpVersionAllowed(true)</code> does the same for <code>composer lint</code>.</p>
 <?= code('php bin/console partitura:quality            # PHP-CS-Fixer and PHPStan, as one JSON verdict
 php bin/console partitura:quality --fix      # format what it may
 php bin/console partitura:quality --baseline # today\'s PHPStan errors stay out', 'bash') ?>
