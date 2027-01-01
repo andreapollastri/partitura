@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Partitura\Support;
 
+use Carbon\Carbon;
+
 /**
  * How long each version of the stack is looked after upstream: Symfony, PHP,
  * the database engines Doctrine speaks to, and Node for the frontend.
@@ -180,7 +182,7 @@ final class SupportPolicy
         $key = self::product($product);
         $cycle = self::cycle($key, $version);
         $row = $cycle !== null ? (self::PRODUCTS[$key]['versions'][$cycle] ?? null) : null;
-        $today ??= date('Y-m-d');
+        $today ??= Carbon::now()->format('Y-m-d');
         $latest = self::latest($key);
 
         $status = [
@@ -259,7 +261,7 @@ final class SupportPolicy
      */
     public static function currentLts(?string $today = null): ?string
     {
-        $today ??= date('Y-m-d');
+        $today ??= Carbon::now()->format('Y-m-d');
         $lts = null;
 
         foreach (self::PRODUCTS['symfony']['versions'] as $cycle => $row) {

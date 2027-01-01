@@ -322,7 +322,8 @@ while (($line = fgets(STDIN)) !== false) {
         case 'think':
             foreach (['It is ', 'simple.'] as $piece) {
                 $say(['type' => 'stream_event', 'session_id' => $session, 'parent_tool_use_id' => null, 'event' => ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'thinking_delta', 'thinking' => $piece]]]);
-                usleep(150_000);
+                // Long enough for a busy machine to write the first piece down alone.
+                usleep(500_000);
             }
 
             $say(['type' => 'assistant', 'session_id' => $session, 'parent_tool_use_id' => null, 'message' => [

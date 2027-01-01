@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\Carbon;
 use Partitura\Service\Checkpoint\ProjectChecks;
 use Partitura\Service\CheckpointService;
 use Partitura\Support\App;
@@ -63,6 +64,10 @@ function projectChecks(string ...$names): array
 {
     return array_column(service(ProjectChecks::class)->run(array_values($names)), null, 'check');
 }
+
+// A day on which every PHP these tests run on has security fixes: one past its
+// end of life is a warning of its own.
+beforeEach(fn () => Carbon::setTestNow('2026-12-15 12:00:00'));
 
 it('says what the scan needs, and how to install it', function (): void {
     $this->console('partitura:install')->assertSuccessful();
