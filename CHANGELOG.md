@@ -4,6 +4,12 @@ All notable changes to `partitura` will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.3] - 2027-01-01
+
+### Security
+
+- **Carbon 3.17 or newer** — `nesbot/carbon` was allowed from 2.72 on, and the versions before 3.17 have a known vulnerability. Composer now refuses them. A project that pins Carbon 2 has to move to 3 before it updates Partitura.
+
 ## [1.0.2] - 2026-12-28
 
 The quality gate formats on PHP 8.6.

@@ -1,4 +1,4 @@
-# Partitura 1.0.2 — the documentation
+# Partitura 1.0.3 — the documentation
 
 Source: https://partitura.web.ap.it/
 
@@ -987,7 +987,7 @@ URL: https://partitura.web.ap.it/
 
 An open-source Symfony bundle that turns an idea into a PRD, stories with screens and testable criteria, a plan, code your AI agent writes task by task, and tests that prove it.
 
-v1.0.2 The first release: the whole process, native to Symfony
+v1.0.3 The first release: the whole process, native to Symfony
  Write the score.Let the agents play.
 
  An open-source Symfony bundle that turns an idea into a PRD, stories you can see, a plan per story, code your agent writes task by task — and the tests that prove it. Every step is a file in your repo, with a dashboard at /partitura.

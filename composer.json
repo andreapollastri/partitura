@@ -30,7 +30,7 @@
         "fakerphp/faker": "^1.23",
         "league/commonmark": "^2.4",
         "mcp/sdk": "^0.10",
-        "nesbot/carbon": "^2.72|^3.0",
+        "nesbot/carbon": "^3.17",
         "nyholm/psr7": "^1.8",
         "psr/cache": "^2.0|^3.0",
         "psr/container": "^1.1|^2.0",
